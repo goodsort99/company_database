@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>근로자취적카드 관리 시스템</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f3f4f6;
+      color: #111;
+    }
+
+    /* 상단 네비게이션 */
+    header {
+      background-color: #1e3a8a;
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    header h1 { margin: 0; font-size: 20px; }
+    .nav-btns button {
+      background: #2563eb;
+      color: white;
+      border: 1px solid #60a5fa;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    .nav-btns button.active {
+      background: #ffffff;
+      color: #1e3a8a;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    /* 카드 박스 공통 */
+    .card {
+      background: white;
+      border-radius: 8px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      margin-bottom: 24px;
+    }
+    .card h2 {
+      margin-top: 0;
+      border-bottom: 2px solid #1e3a8a;
+      padding-bottom: 10px;
+      font-size: 18px;
+    }
+
+    /* 입력 폼 스타일 */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label {
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 5px;
+      color: #374151;
+    }
+    .form-group input, .form-group select {
+      padding: 8px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+    .sub-section-title {
+      font-weight: bold;
+      margin: 20px 0 10px;
+      padding: 6px 10px;
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+      font-size: 14px;
+    }
+    .table-input {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .table-input th, .table-input td {
+      border: 1px solid #d1d5db;
+      padding: 6px;
+      text-align: center;
+    }
+    .table-input th { background: #f9fafb; }
+    .table-input input {
+      width: 100%;
+      border: 1px solid #e5e7eb;
+      padding: 5px;
+      font-size: 13px;
+    }
+
+    .btn-primary {
+      background-color: #1d4ed8;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background-color: #1e40af; }
+    .btn-print {
+      background-color: #059669;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* 검색 영역 */
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .search-bar input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+    .search-results {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .result-chip {
+      padding: 8px 14px;
+      background: #e0e7ff;
+      color: #1e3a8a;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+      border: 1px solid #c7d2fe;
+    }
+    .result-chip:hover { background: #c7d2fe; }
+
+    /* =========================================
+       A4 인쇄 및 양식 미리보기 스타일 (엑셀 양식 재현)
+       ========================================= */
+    .a4-wrapper {
+      overflow-x: auto;
+      background: #525659;
+      padding: 20px;
+      border-radius: 8px;
+    }
+    .a4-page {
+      width: 210mm;
+      min-height: 297mm;
+      padding: 12mm 14mm;
+      margin: 0 auto;
+      background: white;
+      box-shadow: 0 0 10px rgba(0,0,0,0.4);
+      color: #000;
+    }
+    .doc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 6px;
+      position: relative;
+    }
+    .doc-meta-left {
+      font-size: 12px;
+      line-height: 1.8;
+    }
+    .doc-title {
+      font-size: 24px;
+      font-weight: bold;
+      letter-spacing: 6px;
+      text-decoration: underline;
+      text-underline-offset: 6px;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 10px;
+    }
+    .photo-box {
+      width: 30mm;
+      height: 38mm;
+      border: 1px solid #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      overflow: hidden;
+      background: #fafafa;
+    }
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .doc-date {
+      text-align: right;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    table.form-sheet {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 11.5px;
+    }
+    table.form-sheet td, table.form-sheet th {
+      border: 1px solid #000;
+      padding: 4px 5px;
+      text-align: center;
+      vertical-align: middle;
+      height: 25px;
+      word-break: keep-all;
+    }
+    .bg-label {
+      background-color: #f4f4f4;
+      font-weight: bold;
+    }
+    .text-left { text-align: left !important; padding-left: 8px !important; }
+
+    .hidden { display: none; }
+
+    /* 인쇄 모드 설정 */
+    @media print {
+      body { background: white; }
+      header, .no-print { display: none !important; }
+      .container { margin: 0; padding: 0; max-width: 100%; }
+      .card { box-shadow: none; padding: 0; margin: 0; }
+      .a4-wrapper { background: white; padding: 0; overflow: visible; }
+      .a4-page {
+        box-shadow: none;
+        margin: 0;
+        width: 210mm;
+        height: 297mm;
+        padding: 10mm 12mm;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header class="no-print">
+  <h1>근로자취적카드 데이터베이스</h1>
+  <div class="nav-btns">
+    <button id="tabSearchBtn" class="active" onclick="switchTab('search')">🔍 사원 검색 및 A4 출력</button>
+    <button id="tabInputBtn" onclick="switchTab('input')">📝 신규 인적사항 등록</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- [탭 1] 사원 검색 및 A4 양식 조회 -->
+  <div id="searchSection" class="card">
+    <div class="no-print">
+      <h2>사원 검색 (이름 조회)</h2>
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="검색할 사원의 한글 성명을 입력하세요 (예: 홍길동)" onkeyup="filterEmployees()" />
+        <button class="btn-primary" onclick="filterEmployees()">검색</button>
+        <button class="btn-print" onclick="window.print()">🖨️ A4 인쇄 / PDF 저장</button>
+      </div>
+      <div id="searchResults" class="search-results">
+        <span style="color:#666; font-size:13px;">데이터를 불러오는 중...</span>
+      </div>
+    </div>
+
+    <!-- A4 양식 본문 -->
+    <div class="a4-wrapper">
+      <div class="a4-page" id="a4Document">
+        <div class="doc-top">
+          <div class="doc-meta-left">
+            <div>취적번호 : <span id="v_chwijukNo">00-0000</span></div>
+            <div>지방협회 일련번호 : <span id="v_assocSerial">울0000</span></div>
+          </div>
+          <div class="doc-title">근로자취적카드</div>
+          <div class="photo-box" id="v_photoBox">사진</div>
+        </div>
+        <div class="doc-date">
+          작성일자: <span id="v_writeDate">2026 년 11 월 30 일</span>
+        </div>
+
+        <table class="form-sheet">
+          <colgroup>
+            <col style="width: 6%;">  <!-- 1: 구분 -->
+            <col style="width: 8%;">  <!-- 2: 소구분 -->
+            <col style="width: 14%;"> <!-- 3 -->
+            <col style="width: 14%;"> <!-- 4 -->
+            <col style="width: 10%;"> <!-- 5 -->
+            <col style="width: 12%;"> <!-- 6 -->
+            <col style="width: 12%;"> <!-- 7 -->
+            <col style="width: 12%;"> <!-- 8 -->
+            <col style="width: 12%;"> <!-- 9 -->
+          </colgroup>
+
+          <!-- 성명 / 생년월일 / 성별 -->
+          <tr>
+            <td rowspan="2" class="bg-label">성<br>명</td>
+            <td class="bg-label">(한글)</td>
+            <td colspan="3" id="v_nameKo" style="font-weight:bold; font-size:13px;"></td>
+            <td rowspan="2" class="bg-label">생 년<br>월 일</td>
+            <td rowspan="2" colspan="2" id="v_birthDate">1975 년 12 월 13 일</td>
+            <td id="v_genderM">남( &nbsp;&nbsp; )</td>
+          </tr>
+          <tr>
+            <td class="bg-label">(한자)</td>
+            <td colspan="3" id="v_nameHanja"></td>
+            <td id="v_genderF">여( &nbsp;&nbsp; )</td>
+          </tr>
+
+          <!-- 주민등록번호 / 직능 -->
+          <tr>
+            <td colspan="2" class="bg-label">주 민 등 록 번 호</td>
+            <td colspan="4" id="v_rrn">000000 - 0000000</td>
+            <td class="bg-label">직 능</td>
+            <td colspan="2" id="v_jobSkillTop"></td>
+          </tr>
+
+          <!-- 주소 -->
+          <tr>
+            <td colspan="2" class="bg-label">주 &nbsp;&nbsp;&nbsp; 소</td>
+            <td colspan="7" class="text-left" id="v_address"></td>
+          </tr>
+
+          <!-- 소속 -->
+          <tr>
+            <td colspan="2" class="bg-label">소 &nbsp;&nbsp;&nbsp; 속</td>
+            <td colspan="3" id="v_unionName">울산항운노동조합</td>
+            <td colspan="2"><span id="v_branch">0</span> 연락소</td>
+            <td><span id="v_ban">0</span> 반</td>
+            <td>직능: <span id="v_jobSkillSub"></span></td>
+          </tr>
+
+          <!-- 노조가입일 / 최종학력 / 주요경력 -->
+          <tr>
+            <td colspan="2" class="bg-label">노조가입일</td>
+            <td colspan="3" id="v_joinDate">0 년 &nbsp; 0 월 &nbsp; 0 일</td>
+            <td class="bg-label">최종학력</td>
+            <td id="v_finalEdu"></td>
+            <td class="bg-label">주요경력</td>
+            <td id="v_mainCareer"></td>
+          </tr>
+
+          <!-- 신체사항 / 주요병력 -->
+          <tr>
+            <td colspan="2" class="bg-label">신 &nbsp;&nbsp;&nbsp; 장</td>
+            <td><span id="v_height"></span> CM</td>
+            <td class="bg-label">몸무게</td>
+            <td><span id="v_weight"></span> KG</td>
+            <td class="bg-label">시 &nbsp;&nbsp;&nbsp; 력</td>
+            <td>좌(<span id="v_eyeL">0.0</span>)/우(<span id="v_eyeR">0.0</span>)</td>
+            <td class="bg-label">주요병력</td>
+            <td id="v_medicalHistory">없 음</td>
+          </tr>
+
+          <!-- 병역 -->
+          <tr>
+            <td colspan="2" class="bg-label">병 &nbsp;&nbsp;&nbsp; 역</td>
+            <td colspan="7" id="v_military">
+              동원예비군( &nbsp; ) / 일반예비군( &nbsp; ) / 민방위( &nbsp; ) / 여직원( &nbsp; ) / 기 타( &nbsp; )
+            </td>
+          </tr>
+
+          <!-- 가족상황 (헤더 + 4행) -->
+          <tr>
+            <td rowspan="5" class="bg-label">가<br>족<br>상<br>황</td>
+            <td class="bg-label">관 계</td>
+            <td colspan="2" class="bg-label">성 명</td>
+            <td colspan="2" class="bg-label">생년월일</td>
+            <td class="bg-label">직 업</td>
+            <td colspan="2" class="bg-label">특 기 사 항</td>
+          </tr>
+          <tr>
+            <td id="v_fam_rel_0"></td>
+            <td colspan="2" id="v_fam_name_0"></td>
+            <td colspan="2" id="v_fam_birth_0">00.00.00.</td>
+            <td id="v_fam_job_0"></td>
+            <td colspan="2" id="v_fam_note_0"></td>
+          </tr>
+          <tr>
+            <td id="v_fam_rel_1"></td>
+            <td colspan="2" id="v_fam_name_1"></td>
+            <td colspan="2" id="v_fam_birth_1"></td>
+            <td id="v_fam_job_1"></td>
+            <td colspan="2" id="v_fam_note_1"></td>
+          </tr>
+          <tr>
+            <td id="v_fam_rel_2"></td>
+            <td colspan="2" id="v_fam_name_2"></td>
+            <td colspan="2" id="v_fam_birth_2"></td>
+            <td id="v_fam_job_2"></td>
+            <td colspan="2" id="v_fam_note_2"></td>
+          </tr>
+          <tr>
+            <td id="v_fam_rel_3"></td>
+            <td colspan="2" id="v_fam_name_3"></td>
+            <td colspan="2" id="v_fam_birth_3"></td>
+            <td id="v_fam_job_3"></td>
+            <td colspan="2" id="v_fam_note_3"></td>
+          </tr>
+
+          <!-- 항운 경력 (3행) -->
+          <tr>
+            <td rowspan="3" class="bg-label">항<br><br>운</td>
+            <td colspan="2" class="bg-label">기 간</td>
+            <td colspan="3" class="bg-label">소속 / 부서</td>
+            <td class="bg-label">직 책</td>
+            <td colspan="2" class="bg-label">비 고</td>
+          </tr>
+          <tr>
+            <td colspan="2" id="v_hang_period_0"></td>
+            <td colspan="3" id="v_hang_dept_0"></td>
+            <td id="v_hang_role_0"></td>
+            <td colspan="2" id="v_hang_note_0"></td>
+          </tr>
+          <tr>
+            <td colspan="2" id="v_hang_period_1"></td>
+            <td colspan="3" id="v_hang_dept_1"></td>
+            <td id="v_hang_role_1"></td>
+            <td colspan="2" id="v_hang_note_1"></td>
+          </tr>
+
+          <!-- 학력 및 추천인 (4행) -->
+          <tr>
+            <td rowspan="4" class="bg-label">학<br><br>력</td>
+            <td colspan="5" class="text-left">· <span id="v_edu_0"></span></td>
+            <td colspan="3" class="bg-label">추 천 인 (성명 / 관계 / 연락처)</td>
+          </tr>
+          <tr>
+            <td colspan="5" class="text-left">· <span id="v_edu_1"></span></td>
+            <td colspan="3" id="v_rec_0"></td>
+          </tr>
+          <tr>
+            <td colspan="5" class="text-left">· <span id="v_edu_2"></span></td>
+            <td colspan="3" id="v_rec_1"></td>
+          </tr>
+          <tr>
+            <td colspan="5" class="text-left">· <span id="v_edu_3"></span></td>
+            <td colspan="3" id="v_rec_2"></td>
+          </tr>
+
+          <!-- 기타 (3행) -->
+          <tr>
+            <td rowspan="3" class="bg-label">기<br><br>타</td>
+            <td colspan="8" class="text-left" id="v_etc_0"></td>
+          </tr>
+          <tr>
+            <td colspan="8" class="text-left" id="v_etc_1"></td>
+          </tr>
+          <tr>
+            <td colspan="8" class="text-left" id="v_etc_2"></td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- [탭 2] 신규 인적사항 입력 폼 -->
+  <div id="inputSection" class="card hidden">
+    <h2>근로자취적카드 인적사항 입력</h2>
+    <form id="employeeForm" onsubmit="saveEmployee(event)">
+      
+      <div class="sub-section-title">1. 문서 기본 정보 및 사진</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>취적번호</label>
+          <input type="text" id="f_chwijukNo" placeholder="예: 26-0001" />
+        </div>
+        <div class="form-group">
+          <label>지방협회 일련번호</label>
+          <input type="text" id="f_assocSerial" placeholder="예: 울0001" />
+        </div>
+        <div class="form-group">
+          <label>작성일자</label>
+          <input type="text" id="f_writeDate" value="2026 년 11 월 30 일" />
+        </div>
+        <div class="form-group">
+          <label>증명사진 첨부 (선택)</label>
+          <input type="file" id="f_photo" accept="image/*" />
+        </div>
+      </div>
+
+      <div class="sub-section-title">2. 기본 인적사항</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>성명 (한글) *</label>
+          <input type="text" id="f_nameKo" required placeholder="예: 홍길동" />
+        </div>
+        <div class="form-group">
+          <label>성명 (한자)</label>
+          <input type="text" id="f_nameHanja" placeholder="예: 洪吉童" />
+        </div>
+        <div class="form-group">
+          <label>생년월일</label>
+          <input type="text" id="f_birthDate" placeholder="예: 1975 년 12 월 13 일" />
+        </div>
+        <div class="form-group">
+          <label>성별</label>
+          <select id="f_gender">
+            <option value="남">남</option>
+            <option value="여">여</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>주민등록번호</label>
+          <input type="text" id="f_rrn" placeholder="예: 751213 - 1000000" />
+        </div>
+        <div class="form-group">
+          <label>직능</label>
+          <input type="text" id="f_jobSkill" placeholder="예: 하역" />
+        </div>
+        <div class="form-group full">
+          <label>주소</label>
+          <input type="text" id="f_address" placeholder="도로명 또는 지번 주소를 입력하세요" />
+        </div>
+      </div>
+
+      <div class="sub-section-title">3. 소속 및 신체·병역 사항</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>소속 조합명</label>
+          <input type="text" id="f_unionName" value="울산항운노동조합" />
+        </div>
+        <div class="form-group">
+          <label>연락소</label>
+          <input type="text" id="f_branch" placeholder="예: 제1" />
+        </div>
+        <div class="form-group">
+          <label>반</label>
+          <input type="text" id="f_ban" placeholder="예: 2" />
+        </div>
+        <div class="form-group">
+          <label>노조가입일</label>
+          <input type="text" id="f_joinDate" placeholder="예: 2010 년 05 월 01 일" />
+        </div>
+        <div class="form-group">
+          <label>최종학력</label>
+          <input type="text" id="f_finalEdu" placeholder="예: 고졸" />
+        </div>
+        <div class="form-group">
+          <label>주요경력</label>
+          <input type="text" id="f_mainCareer" placeholder="예: 항만하역 10년" />
+        </div>
+        <div class="form-group">
+          <label>신장 (CM)</label>
+          <input type="text" id="f_height" placeholder="175" />
+        </div>
+        <div class="form-group">
+          <label>몸무게 (KG)</label>
+          <input type="text" id="f_weight" placeholder="72" />
+        </div>
+        <div class="form-group">
+          <label>시력 (좌 / 우)</label>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="f_eyeL" placeholder="좌 (1.0)" style="width:50%;" />
+            <input type="text" id="f_eyeR" placeholder="우 (1.0)" style="width:50%;" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>주요병력</label>
+          <input type="text" id="f_medicalHistory" value="없 음" />
+        </div>
+        <div class="form-group">
+          <label>병역구분</label>
+          <select id="f_military">
+            <option value="민방위">민방위</option>
+            <option value="동원예비군">동원예비군</option>
+            <option value="일반예비군">일반예비군</option>
+            <option value="여직원">여직원</option>
+            <option value="기타">기타</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sub-section-title">4. 가족상황 (최대 4명)</div>
+      <table class="table-input">
+        <thead>
+          <tr>
+            <th>관계</th>
+            <th>성명</th>
+            <th>생년월일</th>
+            <th>직업</th>
+            <th>특기사항</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><input type="text" id="f_fam_rel_0" placeholder="배우자" /></td>
+            <td><input type="text" id="f_fam_name_0" /></td>
+            <td><input type="text" id="f_fam_birth_0" placeholder="78.03.15." /></td>
+            <td><input type="text" id="f_fam_job_0" /></td>
+            <td><input type="text" id="f_fam_note_0" /></td>
+          </tr>
+          <tr>
+            <td><input type="text" id="f_fam_rel_1" placeholder="자" /></td>
+            <td><input type="text" id="f_fam_name_1" /></td>
+            <td><input type="text" id="f_fam_birth_1" /></td>
+            <td><input type="text" id="f_fam_job_1" /></td>
+            <td><input type="text" id="f_fam_note_1" /></td>
+          </tr>
+          <tr>
+            <td><input type="text" id="f_fam_rel_2" /></td>
+            <td><input type="text" id="f_fam_name_2" /></td>
+            <td><input type="text" id="f_fam_birth_2" /></td>
+            <td><input type="text" id="f_fam_job_2" /></td>
+            <td><input type="text" id="f_fam_note_2" /></td>
+          </tr>
+          <tr>
+            <td><input type="text" id="f_fam_rel_3" /></td>
+            <td><input type="text" id="f_fam_name_3" /></td>
+            <td><input type="text" id="f_fam_birth_3" /></td>
+            <td><input type="text" id="f_fam_job_3" /></td>
+            <td><input type="text" id="f_fam_note_3" /></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="sub-section-title">5. 항운 경력 (최대 2건)</div>
+      <table class="table-input">
+        <thead>
+          <tr>
+            <th>기간</th>
+            <th>소속 / 부서</th>
+            <th>직책</th>
+            <th>비고</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><input type="text" id="f_hang_period_0" placeholder="2010.05 ~ 현재" /></td>
+            <td><input type="text" id="f_hang_dept_0" /></td>
+            <td><input type="text" id="f_hang_role_0" /></td>
+            <td><input type="text" id="f_hang_note_0" /></td>
+          </tr>
+          <tr>
+            <td><input type="text" id="f_hang_period_1" /></td>
+            <td><input type="text" id="f_hang_dept_1" /></td>
+            <td><input type="text" id="f_hang_role_1" /></td>
+            <td><input type="text" id="f_hang_note_1" /></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="sub-section-title">6. 학력 및 추천인</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>학력 1</label>
+          <input type="text" id="f_edu_0" placeholder="예: 1994.02 OO고등학교 졸업" />
+        </div>
+        <div class="form-group">
+          <label>추천인 1</label>
+          <input type="text" id="f_rec_0" placeholder="성명 / 관계 / 연락처" />
+        </div>
+        <div class="form-group">
+          <label>학력 2</label>
+          <input type="text" id="f_edu_1" />
+        </div>
+        <div class="form-group">
+          <label>추천인 2</label>
+          <input type="text" id="f_rec_1" />
+        </div>
+        <div class="form-group">
+          <label>학력 3</label>
+          <input type="text" id="f_edu_2" />
+        </div>
+        <div class="form-group">
+          <label>추천인 3</label>
+          <input type="text" id="f_rec_2" />
+        </div>
+        <div class="form-group full">
+          <label>학력 4</label>
+          <input type="text" id="f_edu_3" />
+        </div>
+      </div>
+
+      <div class="sub-section-title">7. 기타 특기사항</div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <input type="text" id="f_etc_0" placeholder="기타 사항 1줄" style="margin-bottom:6px;" />
+          <input type="text" id="f_etc_1" placeholder="기타 사항 2줄" style="margin-bottom:6px;" />
+          <input type="text" id="f_etc_2" placeholder="기타 사항 3줄" />
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary" id="submitBtn">💾 데이터베이스에 저장하기</button>
+    </form>
+  </div>
+
+</div>
+
+<!-- Firebase SDK (Modular v10 CDN) -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, push, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCCXRN1fqRx6FTHHMcxh5U5WikTcx-tZ6c",
+    authDomain: "company-database-fafdf.firebaseapp.com",
+    databaseURL: "https://company-database-fafdf-default-rtdb.firebaseio.com",
+    projectId: "company-database-fafdf",
+    storageBucket: "company-database-fafdf.firebasestorage.app",
+    messagingSenderId: "144087885918",
+    appId: "1:144087885918:web:efc9d5caea790e6a8c6ccf",
+    measurementId: "G-97TXFVXD1E"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const employeesRef = ref(db, 'employees');
+
+  let allEmployees = [];
+
+  // 실시간 데이터 불러오기
+  onValue(employeesRef, (snapshot) => {
+    const data = snapshot.val();
+    allEmployees = [];
+    if (data) {
+      Object.keys(data).forEach((key) => {
+        allEmployees.push({ id: key, ...data[key] });
+      });
+    }
+    renderEmployeeChips(allEmployees);
+    if (allEmployees.length > 0) {
+      fillA4Sheet(allEmployees[allEmployees.length - 1]);
+    }
+  });
+
+  // 이미지를 Base64로 리사이징 변환 (RTDB 저장용)
+  function resizeImageToBase64(file) {
+    return new Promise((resolve) => {
+      if (!file) return resolve("");
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxW = 240;
+          const scale = maxW / img.width;
+          canvas.width = maxW;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/jpeg", 0.8));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // 데이터 저장
+  window.saveEmployee = async function(e) {
+    e.preventDefault();
+    const btn = document.getElementById("submitBtn");
+    btn.disabled = true;
+    btn.textContent = "저장 중...";
+
+    try {
+      const photoFile = document.getElementById("f_photo").files[0];
+      const photoBase64 = await resizeImageToBase64(photoFile);
+
+      const family = [];
+      for (let i = 0; i < 4; i++) {
+        family.push({
+          rel: document.getElementById(`f_fam_rel_${i}`).value,
+          name: document.getElementById(`f_fam_name_${i}`).value,
+          birth: document.getElementById(`f_fam_birth_${i}`).value,
+          job: document.getElementById(`f_fam_job_${i}`).value,
+          note: document.getElementById(`f_fam_note_${i}`).value,
+        });
+      }
+
+      const hangwoon = [];
+      for (let i = 0; i < 2; i++) {
+        hangwoon.push({
+          period: document.getElementById(`f_hang_period_${i}`).value,
+          dept: document.getElementById(`f_hang_dept_${i}`).value,
+          role: document.getElementById(`f_hang_role_${i}`).value,
+          note: document.getElementById(`f_hang_note_${i}`).value,
+        });
+      }
+
+      const edu = [
+        document.getElementById("f_edu_0").value,
+        document.getElementById("f_edu_1").value,
+        document.getElementById("f_edu_2").value,
+        document.getElementById("f_edu_3").value,
+      ];
+
+      const recommender = [
+        document.getElementById("f_rec_0").value,
+        document.getElementById("f_rec_1").value,
+        document.getElementById("f_rec_2").value,
+      ];
+
+      const etc = [
+        document.getElementById("f_etc_0").value,
+        document.getElementById("f_etc_1").value,
+        document.getElementById("f_etc_2").value,
+      ];
+
+      const newRecord = {
+        chwijukNo: document.getElementById("f_chwijukNo").value,
+        assocSerial: document.getElementById("f_assocSerial").value,
+        writeDate: document.getElementById("f_writeDate").value,
+        photo: photoBase64,
+        nameKo: document.getElementById("f_nameKo").value.trim(),
+        nameHanja: document.getElementById("f_nameHanja").value,
+        birthDate: document.getElementById("f_birthDate").value,
+        gender: document.getElementById("f_gender").value,
+        rrn: document.getElementById("f_rrn").value,
+        jobSkill: document.getElementById("f_jobSkill").value,
+        address: document.getElementById("f_address").value,
+        unionName: document.getElementById("f_unionName").value,
+        branch: document.getElementById("f_branch").value,
+        ban: document.getElementById("f_ban").value,
+        joinDate: document.getElementById("f_joinDate").value,
+        finalEdu: document.getElementById("f_finalEdu").value,
+        mainCareer: document.getElementById("f_mainCareer").value,
+        height: document.getElementById("f_height").value,
+        weight: document.getElementById("f_weight").value,
+        eyeL: document.getElementById("f_eyeL").value,
+        eyeR: document.getElementById("f_eyeR").value,
+        medicalHistory: document.getElementById("f_medicalHistory").value,
+        military: document.getElementById("f_military").value,
+        family,
+        hangwoon,
+        edu,
+        recommender,
+        etc,
+        createdAt: Date.now()
+      };
+
+      const newRef = push(employeesRef);
+      await set(newRef, newRecord);
+
+      alert("성공적으로 저장되었습니다!");
+      document.getElementById("employeeForm").reset();
+      fillA4Sheet(newRecord);
+      switchTab('search');
+    } catch (err) {
+      console.error(err);
+      alert("저장 중 오류가 발생했습니다: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "💾 데이터베이스에 저장하기";
+    }
+  };
+
+  // 이름 필터링
+  window.filterEmployees = function() {
+    const keyword = document.getElementById("searchInput").value.trim();
+    if (!keyword) {
+      renderEmployeeChips(allEmployees);
+      return;
+    }
+    const filtered = allEmployees.filter(emp => emp.nameKo && emp.nameKo.includes(keyword));
+    renderEmployeeChips(filtered);
+    if (filtered.length > 0) {
+      fillA4Sheet(filtered[0]);
+    }
+  };
+
+  // 검색 결과 버튼 렌더링
+  function renderEmployeeChips(list) {
+    const container = document.getElementById("searchResults");
+    if (list.length === 0) {
+      container.innerHTML = `<span style="color:#888; font-size:13px;">등록된 사원이 없거나 검색 결과가 없습니다.</span>`;
+      return;
+    }
+    container.innerHTML = "";
+    list.forEach(emp => {
+      const chip = document.createElement("button");
+      chip.className = "result-chip";
+      chip.textContent = `${emp.nameKo} (${emp.chwijukNo || '번호미입력'})`;
+      chip.onclick = () => fillA4Sheet(emp);
+      container.appendChild(chip);
+    });
+  }
+
+  // A4 양식 채우기
+  window.fillA4Sheet = function(emp) {
+    document.getElementById("v_chwijukNo").textContent = emp.chwijukNo || "00-0000";
+    document.getElementById("v_assocSerial").textContent = emp.assocSerial || "울0000";
+    document.getElementById("v_writeDate").textContent = emp.writeDate || "";
+
+    const photoBox = document.getElementById("v_photoBox");
+    if (emp.photo) {
+      photoBox.innerHTML = `<img src="${emp.photo}" alt="사진" />`;
+    } else {
+      photoBox.textContent = "사진";
+    }
+
+    document.getElementById("v_nameKo").textContent = emp.nameKo || "";
+    document.getElementById("v_nameHanja").textContent = emp.nameHanja || "";
+    document.getElementById("v_birthDate").textContent = emp.birthDate || "";
+
+    document.getElementById("v_genderM").innerHTML = emp.gender === "남" ? "남( <b>ㅇ</b> )" : "남( &nbsp;&nbsp; )";
+    document.getElementById("v_genderF").innerHTML = emp.gender === "여" ? "여( <b>ㅇ</b> )" : "여( &nbsp;&nbsp; )";
+
+    document.getElementById("v_rrn").textContent = emp.rrn || "";
+    document.getElementById("v_jobSkillTop").textContent = emp.jobSkill || "";
+    document.getElementById("v_jobSkillSub").textContent = emp.jobSkill || "";
+    document.getElementById("v_address").textContent = emp.address || "";
+
+    document.getElementById("v_unionName").textContent = emp.unionName || "울산항운노동조합";
+    document.getElementById("v_branch").textContent = emp.branch || "0";
+    document.getElementById("v_ban").textContent = emp.ban || "0";
+    document.getElementById("v_joinDate").textContent = emp.joinDate || "";
+    document.getElementById("v_finalEdu").textContent = emp.finalEdu || "";
+    document.getElementById("v_mainCareer").textContent = emp.mainCareer || "";
+
+    document.getElementById("v_height").textContent = emp.height || "";
+    document.getElementById("v_weight").textContent = emp.weight || "";
+    document.getElementById("v_eyeL").textContent = emp.eyeL || "0.0";
+    document.getElementById("v_eyeR").textContent = emp.eyeR || "0.0";
+    document.getElementById("v_medicalHistory").textContent = emp.medicalHistory || "없 음";
+
+    const milTypes = ["동원예비군", "일반예비군", "민방위", "여직원", "기타"];
+    const milHtml = milTypes.map(type => {
+      const label = type === "기타" ? "기 타" : type;
+      const mark = emp.military === type ? "<b>ㅇ</b>" : "&nbsp;";
+      return `${label}( ${mark} )`;
+    }).join(" / ");
+    document.getElementById("v_military").innerHTML = milHtml;
+
+    for (let i = 0; i < 4; i++) {
+      const f = (emp.family && emp.family[i]) || {};
+      document.getElementById(`v_fam_rel_${i}`).textContent = f.rel || "";
+      document.getElementById(`v_fam_name_${i}`).textContent = f.name || "";
+      document.getElementById(`v_fam_birth_${i}`).textContent = f.birth || "";
+      document.getElementById(`v_fam_job_${i}`).textContent = f.job || "";
+      document.getElementById(`v_fam_note_${i}`).textContent = f.note || "";
+    }
+
+    for (let i = 0; i < 2; i++) {
+      const h = (emp.hangwoon && emp.hangwoon[i]) || {};
+      document.getElementById(`v_hang_period_${i}`).textContent = h.period || "";
+      document.getElementById(`v_hang_dept_${i}`).textContent = h.dept || "";
+      document.getElementById(`v_hang_role_${i}`).textContent = h.role || "";
+      document.getElementById(`v_hang_note_${i}`).textContent = h.note || "";
+    }
+
+    for (let i = 0; i < 4; i++) {
+      document.getElementById(`v_edu_${i}`).textContent = (emp.edu && emp.edu[i]) || "";
+    }
+    for (let i = 0; i < 3; i++) {
+      document.getElementById(`v_rec_${i}`).textContent = (emp.recommender && emp.recommender[i]) || "";
+      document.getElementById(`v_etc_${i}`).textContent = (emp.etc && emp.etc[i]) || "";
+    }
+  };
+
+  // 탭 전환
+  window.switchTab = function(tab) {
+    const searchSec = document.getElementById("searchSection");
+    const inputSec = document.getElementById("inputSection");
+    const searchBtn = document.getElementById("tabSearchBtn");
+    const inputBtn = document.getElementById("tabInputBtn");
+
+    if (tab === 'search') {
+      searchSec.classList.remove("hidden");
+      inputSec.classList.add("hidden");
+      searchBtn.classList.add("active");
+      inputBtn.classList.remove("active");
+    } else {
+      searchSec.classList.add("hidden");
+      inputSec.classList.remove("hidden");
+      searchBtn.classList.remove("active");
+      inputBtn.classList.add("active");
+    }
+  };
+</script>
+
+</body>
+</html>
