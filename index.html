@@ -862,9 +862,9 @@
     measurementId: "G-97TXFVXD1E"
   };
 
-  // ★ 관리자 구글 이메일 목록 (여기에 관리자 이메일을 추가하세요)
+  // ★ 관리자 구글 이메일 목록
   const ADMIN_EMAILS = [
-    "admin@example.com"
+    "goodsort99@gmail.com"
   ];
 
   const app = initializeApp(firebaseConfig);
@@ -1263,130 +1263,4 @@
       renderEmployeeChips(allEmployees);
       return;
     }
-    const filtered = allEmployees.filter(emp => emp.nameKo && emp.nameKo.includes(keyword));
-    renderEmployeeChips(filtered);
-  };
-
-  function renderEmployeeChips(list) {
-    const container = document.getElementById("searchResults");
-    if (list.length === 0) {
-      container.innerHTML = `<span style="color:#888; font-size:13px;">등록된 사원이 없거나 검색 결과가 없습니다.</span>`;
-      return;
-    }
-    container.innerHTML = "";
-    list.forEach(emp => {
-      const chip = document.createElement("button");
-      chip.className = "result-chip" + (selectedEmployee && selectedEmployee.id === emp.id ? " selected" : "");
-      chip.textContent = `${emp.nameKo} (${emp.chwijukNo || "번호미입력"})`;
-      chip.onclick = () => {
-        selectEmployee(emp);
-        filterEmployees();
-      };
-      container.appendChild(chip);
-    });
-  }
-
-  function selectEmployee(emp) {
-    selectedEmployee = emp;
-    document.getElementById("selectedEmpLabel").textContent = `${emp.nameKo} (${emp.chwijukNo || "번호미입력"})`;
-    fillA4Sheet(emp);
-  }
-
-  window.fillA4Sheet = function(emp) {
-    document.getElementById("v_chwijukNo").textContent = emp.chwijukNo || "00-0000";
-    document.getElementById("v_assocSerial").textContent = emp.assocSerial || "울0000";
-    document.getElementById("v_writeDate").textContent = emp.writeDate || "";
-
-    const photoBox = document.getElementById("v_photoBox");
-    if (emp.photo) {
-      photoBox.innerHTML = `<img src="${emp.photo}" alt="사진" />`;
-    } else {
-      photoBox.textContent = "사진";
-    }
-
-    document.getElementById("v_nameKo").textContent = emp.nameKo || "";
-    document.getElementById("v_nameHanja").textContent = emp.nameHanja || "";
-    document.getElementById("v_rrn").textContent = emp.rrn || "";
-
-    document.getElementById("v_genderM").innerHTML = emp.gender === "남" ? "남( <b>ㅇ</b> )" : "남( &nbsp;&nbsp; )";
-    document.getElementById("v_genderF").innerHTML = emp.gender === "여" ? "여( <b>ㅇ</b> )" : "여( &nbsp;&nbsp; )";
-
-    document.getElementById("v_address").textContent = emp.address || "";
-
-    document.getElementById("v_unionName").textContent = emp.unionName || "울산항운노동조합";
-    document.getElementById("v_branch").textContent = emp.branch || "0";
-    document.getElementById("v_ban").textContent = emp.ban || "0";
-    document.getElementById("v_branchExtra").textContent = "";
-
-    document.getElementById("v_joinDate").textContent = emp.joinDate || "";
-    document.getElementById("v_finalEdu").textContent = emp.finalEdu || "";
-    document.getElementById("v_mainCareer").textContent = emp.mainCareer || "";
-
-    document.getElementById("v_height").textContent = emp.height || "";
-    document.getElementById("v_weight").textContent = emp.weight || "";
-    document.getElementById("v_eyeL").textContent = emp.eyeL || "0.0";
-    document.getElementById("v_eyeR").textContent = emp.eyeR || "0.0";
-    document.getElementById("v_medicalHistory").textContent = emp.medicalHistory || "없 음";
-
-    const milTypes = ["동원예비군", "일반예비군", "민방위", "여직원", "기타"];
-    const milHtml = milTypes.map(type => {
-      const label = type === "기타" ? "기 타" : type;
-      const mark = emp.military === type ? "<b>ㅇ</b>" : "&nbsp;";
-      return `${label}( ${mark} )`;
-    }).join(" / ");
-    document.getElementById("v_military").innerHTML = milHtml;
-
-    for (let i = 0; i < 4; i++) {
-      const f = (emp.family && emp.family[i]) || {};
-      document.getElementById(`v_fam_rel_${i}`).textContent = f.rel || "";
-      document.getElementById(`v_fam_name_${i}`).textContent = f.name || "";
-      document.getElementById(`v_fam_birth_${i}`).textContent = f.birth || "";
-      document.getElementById(`v_fam_job_${i}`).textContent = f.job || "";
-      document.getElementById(`v_fam_note_${i}`).textContent = f.note || "";
-    }
-
-    for (let i = 0; i < 2; i++) {
-      const h = (emp.hangwoon && emp.hangwoon[i]) || {};
-      document.getElementById(`v_hang_period_${i}`).textContent = h.period || "";
-      document.getElementById(`v_hang_dept_${i}`).textContent = h.dept || "";
-      document.getElementById(`v_hang_role_${i}`).textContent = h.role || "";
-      document.getElementById(`v_hang_note_${i}`).textContent = h.note || "";
-    }
-
-    for (let i = 0; i < 4; i++) {
-      document.getElementById(`v_edu_${i}`).textContent = (emp.edu && emp.edu[i]) || "";
-    }
-    for (let i = 0; i < 3; i++) {
-      document.getElementById(`v_rec_${i}`).textContent = (emp.recommender && emp.recommender[i]) || "";
-      document.getElementById(`v_etc_${i}`).textContent = (emp.etc && emp.etc[i]) || "";
-    }
-  };
-
-  window.switchTab = function(tab) {
-    if (!currentUser) return;
-    if (tab === "input" && !isAdmin) {
-      alert("관리자 계정만 접근할 수 있습니다.");
-      return;
-    }
-
-    const searchSec = document.getElementById("searchSection");
-    const inputSec = document.getElementById("inputSection");
-    const searchBtn = document.getElementById("tabSearchBtn");
-    const inputBtn = document.getElementById("tabInputBtn");
-
-    if (tab === "search") {
-      searchSec.classList.remove("hidden");
-      inputSec.classList.add("hidden");
-      searchBtn.classList.add("active");
-      inputBtn.classList.remove("active");
-    } else {
-      searchSec.classList.add("hidden");
-      inputSec.classList.remove("hidden");
-      searchBtn.classList.remove("active");
-      inputBtn.classList.add("active");
-    }
-  };
-</script>
-
-</body>
-</html>
+    const filtered = allEmployees.filter(emp => emp.nameKo && emp.
