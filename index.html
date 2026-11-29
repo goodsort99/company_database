@@ -419,7 +419,7 @@
       </div>
     </div>
 
-    <!-- A4 양식 본문 (생년월일 -> 주민등록번호 교체, 기존 주민번호/직능란 삭제) -->
+    <!-- A4 양식 본문 -->
     <div class="a4-wrapper">
       <div class="a4-page" id="a4Document">
         <div class="doc-top">
@@ -447,7 +447,7 @@
             <col style="width: 12%;">
           </colgroup>
 
-          <!-- 성명 / 주민등록번호(기존 생년월일 자리 교체) / 성별 -->
+          <!-- 성명 / 주민등록번호 / 성별 -->
           <tr>
             <td rowspan="2" class="bg-label">성<br>명</td>
             <td class="bg-label">(한글)</td>
@@ -462,7 +462,7 @@
             <td id="v_genderF">여( &nbsp;&nbsp; )</td>
           </tr>
 
-          <!-- 주소 (기존 주민등록번호/직능 행 삭제됨) -->
+          <!-- 주소 -->
           <tr>
             <td colspan="2" class="bg-label">주 &nbsp;&nbsp;&nbsp; 소</td>
             <td colspan="7" class="text-left" id="v_address"></td>
@@ -640,7 +640,7 @@
         </div>
         <div class="form-group">
           <label>주민등록번호 *</label>
-          <input type="text" id="f_rrn" required placeholder="예: 751213 - 1000000" />
+          <input type="text" id="f_rrn" required placeholder="[RRN Omitted]" />
         </div>
         <div class="form-group">
           <label>성별</label>
@@ -837,7 +837,8 @@
   import {
     getAuth,
     GoogleAuthProvider,
-    signInWithPopup,
+    signInWithRedirect,
+    getRedirectResult,
     signOut,
     onAuthStateChanged
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -879,6 +880,12 @@
   let selectedEmployee = null;
   let unsubscribeDb = null;
 
+  // 리디렉션 복귀 후 결과 확인
+  getRedirectResult(auth).catch((err) => {
+    console.error(err);
+    alert("Google 리디렉션 로그인 처리 중 오류가 발생했습니다: " + err.message);
+  });
+
   function checkIsAdmin(user) {
     if (!user || !user.email) return false;
     return ADMIN_EMAILS.map(e => e.toLowerCase()).includes(user.email.toLowerCase());
@@ -886,7 +893,7 @@
 
   window.loginWithGoogle = async function() {
     try {
-      await signInWithPopup(auth, provider);
+      await signInWithRedirect(auth, provider);
     } catch (err) {
       console.error(err);
       alert("Google 로그인에 실패했습니다: " + err.message);
@@ -1221,7 +1228,7 @@
     }
   };
 
-  // 현재 A4 카드 화면을 단독 HTML 파일로 저장 (일반 사용자/관리자 모두 가능)
+  // 현재 A4 카드 화면을 단독 HTML 파일로 저장
   window.downloadHtmlSnapshot = function() {
     const pageHtml = document.getElementById("a4Document").outerHTML;
     const fullDoc = `<!DOCTYPE html>
@@ -1263,4 +1270,130 @@
       renderEmployeeChips(allEmployees);
       return;
     }
-    const filtered = allEmployees.filter(emp => emp.nameKo && emp.
+    const filtered = allEmployees.filter(emp => emp.nameKo && emp.nameKo.includes(keyword));
+    renderEmployeeChips(filtered);
+  };
+
+  function renderEmployeeChips(list) {
+    const container = document.getElementById("searchResults");
+    if (list.length === 0) {
+      container.innerHTML = `<span style="color:#888; font-size:13px;">등록된 사원이 없거나 검색 결과가 없습니다.</span>`;
+      return;
+    }
+    container.innerHTML = "";
+    list.forEach(emp => {
+      const chip = document.createElement("button");
+      chip.className = "result-chip" + (selectedEmployee && selectedEmployee.id === emp.id ? " selected" : "");
+      chip.textContent = `${emp.nameKo} (${emp.chwijukNo || "번호미입력"})`;
+      chip.onclick = () => {
+        selectEmployee(emp);
+        filterEmployees();
+      };
+      container.appendChild(chip);
+    });
+  }
+
+  function selectEmployee(emp) {
+    selectedEmployee = emp;
+    document.getElementById("selectedEmpLabel").textContent = `${emp.nameKo} (${emp.chwijukNo || "번호미입력"})`;
+    fillA4Sheet(emp);
+  }
+
+  window.fillA4Sheet = function(emp) {
+    document.getElementById("v_chwijukNo").textContent = emp.chwijukNo || "00-0000";
+    document.getElementById("v_assocSerial").textContent = emp.assocSerial || "울0000";
+    document.getElementById("v_writeDate").textContent = emp.writeDate || "";
+
+    const photoBox = document.getElementById("v_photoBox");
+    if (emp.photo) {
+      photoBox.innerHTML = `<img src="${emp.photo}" alt="사진" />`;
+    } else {
+      photoBox.textContent = "사진";
+    }
+
+    document.getElementById("v_nameKo").textContent = emp.nameKo || "";
+    document.getElementById("v_nameHanja").textContent = emp.nameHanja || "";
+    document.getElementById("v_rrn").textContent = emp.rrn || "";
+
+    document.getElementById("v_genderM").innerHTML = emp.gender === "남" ? "남( <b>ㅇ</b> )" : "남( &nbsp;&nbsp; )";
+    document.getElementById("v_genderF").innerHTML = emp.gender === "여" ? "여( <b>ㅇ</b> )" : "여( &nbsp;&nbsp; )";
+
+    document.getElementById("v_address").textContent = emp.address || "";
+
+    document.getElementById("v_unionName").textContent = emp.unionName || "울산항운노동조합";
+    document.getElementById("v_branch").textContent = emp.branch || "0";
+    document.getElementById("v_ban").textContent = emp.ban || "0";
+    document.getElementById("v_branchExtra").textContent = "";
+
+    document.getElementById("v_joinDate").textContent = emp.joinDate || "";
+    document.getElementById("v_finalEdu").textContent = emp.finalEdu || "";
+    document.getElementById("v_mainCareer").textContent = emp.mainCareer || "";
+
+    document.getElementById("v_height").textContent = emp.height || "";
+    document.getElementById("v_weight").textContent = emp.weight || "";
+    document.getElementById("v_eyeL").textContent = emp.eyeL || "0.0";
+    document.getElementById("v_eyeR").textContent = emp.eyeR || "0.0";
+    document.getElementById("v_medicalHistory").textContent = emp.medicalHistory || "없 음";
+
+    const milTypes = ["동원예비군", "일반예비군", "민방위", "여직원", "기타"];
+    const milHtml = milTypes.map(type => {
+      const label = type === "기타" ? "기 타" : type;
+      const mark = emp.military === type ? "<b>ㅇ</b>" : "&nbsp;";
+      return `${label}( ${mark} )`;
+    }).join(" / ");
+    document.getElementById("v_military").innerHTML = milHtml;
+
+    for (let i = 0; i < 4; i++) {
+      const f = (emp.family && emp.family[i]) || {};
+      document.getElementById(`v_fam_rel_${i}`).textContent = f.rel || "";
+      document.getElementById(`v_fam_name_${i}`).textContent = f.name || "";
+      document.getElementById(`v_fam_birth_${i}`).textContent = f.birth || "";
+      document.getElementById(`v_fam_job_${i}`).textContent = f.job || "";
+      document.getElementById(`v_fam_note_${i}`).textContent = f.note || "";
+    }
+
+    for (let i = 0; i < 2; i++) {
+      const h = (emp.hangwoon && emp.hangwoon[i]) || {};
+      document.getElementById(`v_hang_period_${i}`).textContent = h.period || "";
+      document.getElementById(`v_hang_dept_${i}`).textContent = h.dept || "";
+      document.getElementById(`v_hang_role_${i}`).textContent = h.role || "";
+      document.getElementById(`v_hang_note_${i}`).textContent = h.note || "";
+    }
+
+    for (let i = 0; i < 4; i++) {
+      document.getElementById(`v_edu_${i}`).textContent = (emp.edu && emp.edu[i]) || "";
+    }
+    for (let i = 0; i < 3; i++) {
+      document.getElementById(`v_rec_${i}`).textContent = (emp.recommender && emp.recommender[i]) || "";
+      document.getElementById(`v_etc_${i}`).textContent = (emp.etc && emp.etc[i]) || "";
+    }
+  };
+
+  window.switchTab = function(tab) {
+    if (!currentUser) return;
+    if (tab === "input" && !isAdmin) {
+      alert("관리자 계정만 접근할 수 있습니다.");
+      return;
+    }
+
+    const searchSec = document.getElementById("searchSection");
+    const inputSec = document.getElementById("inputSection");
+    const searchBtn = document.getElementById("tabSearchBtn");
+    const inputBtn = document.getElementById("tabInputBtn");
+
+    if (tab === "search") {
+      searchSec.classList.remove("hidden");
+      inputSec.classList.add("hidden");
+      searchBtn.classList.add("active");
+      inputBtn.classList.remove("active");
+    } else {
+      searchSec.classList.add("hidden");
+      inputSec.classList.remove("hidden");
+      searchBtn.classList.remove("active");
+      inputBtn.classList.add("active");
+    }
+  };
+</script>
+
+</body>
+</html>
