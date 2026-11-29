@@ -14,7 +14,6 @@
       color: #111;
     }
 
-    /* 상단 네비게이션 */
     header {
       background-color: #1e3a8a;
       color: white;
@@ -70,7 +69,6 @@
       padding: 0 16px;
     }
 
-    /* 카드 박스 공통 */
     .card {
       background: white;
       border-radius: 8px;
@@ -85,7 +83,6 @@
       font-size: 18px;
     }
 
-    /* 로그인 안내 박스 */
     .login-box {
       text-align: center;
       padding: 48px 20px;
@@ -96,7 +93,6 @@
       font-size: 15px;
     }
 
-    /* 입력 폼 스타일 */
     .form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -209,7 +205,6 @@
     }
     .btn-delete:hover { background-color: #b91c1c; }
 
-    /* 검색 영역 */
     .search-bar {
       display: flex;
       gap: 10px;
@@ -264,9 +259,6 @@
       color: #1e293b;
     }
 
-    /* =========================================
-       A4 인쇄 및 양식 미리보기 스타일 (엑셀 양식 재현)
-       ========================================= */
     .a4-wrapper {
       overflow-x: auto;
       background: #525659;
@@ -348,7 +340,6 @@
 
     .hidden { display: none !important; }
 
-    /* 인쇄 모드 설정 */
     @media print {
       body { background: white; }
       header, .no-print { display: none !important; }
@@ -386,7 +377,6 @@
 
 <div class="container">
 
-  <!-- 로그인 전 안내 화면 -->
   <div id="loginGate" class="card login-box">
     <h2>로그인이 필요합니다</h2>
     <p>근로자취적카드 조회 및 관리를 위해 Google 계정으로 로그인해 주세요.<br/>
@@ -394,7 +384,6 @@
     <button class="btn-primary" onclick="loginWithGoogle()">Google 계정으로 로그인</button>
   </div>
 
-  <!-- [탭 1] 사원 검색 및 A4 양식 조회 -->
   <div id="searchSection" class="card hidden">
     <div class="no-print">
       <h2>사원 검색 (이름 조회)</h2>
@@ -403,7 +392,7 @@
         <button class="btn-primary" onclick="filterEmployees()">검색</button>
       </div>
       <div id="searchResults" class="search-results">
-        <span style="color:#666; font-size:13px;">데이터를 불러오는 중...</span>
+        <span style="color:#666; font-size:13px;">등록된 사원이 없거나 검색 결과가 없습니다.</span>
       </div>
 
       <div class="action-bar">
@@ -419,7 +408,6 @@
       </div>
     </div>
 
-    <!-- A4 양식 본문 -->
     <div class="a4-wrapper">
       <div class="a4-page" id="a4Document">
         <div class="doc-top">
@@ -447,7 +435,6 @@
             <col style="width: 12%;">
           </colgroup>
 
-          <!-- 성명 / 주민등록번호 / 성별 -->
           <tr>
             <td rowspan="2" class="bg-label">성<br>명</td>
             <td class="bg-label">(한글)</td>
@@ -462,13 +449,11 @@
             <td id="v_genderF">여( &nbsp;&nbsp; )</td>
           </tr>
 
-          <!-- 주소 -->
           <tr>
             <td colspan="2" class="bg-label">주 &nbsp;&nbsp;&nbsp; 소</td>
             <td colspan="7" class="text-left" id="v_address"></td>
           </tr>
 
-          <!-- 소속 -->
           <tr>
             <td colspan="2" class="bg-label">소 &nbsp;&nbsp;&nbsp; 속</td>
             <td colspan="3" id="v_unionName">울산항운노동조합</td>
@@ -477,7 +462,6 @@
             <td><span id="v_branchExtra"></span></td>
           </tr>
 
-          <!-- 노조가입일 / 최종학력 / 주요경력 -->
           <tr>
             <td colspan="2" class="bg-label">노조가입일</td>
             <td colspan="3" id="v_joinDate">0 년 &nbsp; 0 월 &nbsp; 0 일</td>
@@ -487,7 +471,6 @@
             <td id="v_mainCareer"></td>
           </tr>
 
-          <!-- 신체사항 / 주요병력 -->
           <tr>
             <td colspan="2" class="bg-label">신 &nbsp;&nbsp;&nbsp; 장</td>
             <td><span id="v_height"></span> CM</td>
@@ -499,7 +482,6 @@
             <td id="v_medicalHistory">없 음</td>
           </tr>
 
-          <!-- 병역 -->
           <tr>
             <td colspan="2" class="bg-label">병 &nbsp;&nbsp;&nbsp; 역</td>
             <td colspan="7" id="v_military">
@@ -507,7 +489,6 @@
             </td>
           </tr>
 
-          <!-- 가족상황 (헤더 + 4행) -->
           <tr>
             <td rowspan="5" class="bg-label">가<br>족<br>상<br>황</td>
             <td class="bg-label">관 계</td>
@@ -545,7 +526,6 @@
             <td colspan="2" id="v_fam_note_3"></td>
           </tr>
 
-          <!-- 항운 경력 (3행) -->
           <tr>
             <td rowspan="3" class="bg-label">항<br><br>운</td>
             <td colspan="2" class="bg-label">기 간</td>
@@ -566,7 +546,6 @@
             <td colspan="2" id="v_hang_note_1"></td>
           </tr>
 
-          <!-- 학력 및 추천인 (4행) -->
           <tr>
             <td rowspan="4" class="bg-label">학<br><br>력</td>
             <td colspan="5" class="text-left">· <span id="v_edu_0"></span></td>
@@ -585,7 +564,6 @@
             <td colspan="3" id="v_rec_2"></td>
           </tr>
 
-          <!-- 기타 (3행) -->
           <tr>
             <td rowspan="3" class="bg-label">기<br><br>타</td>
             <td colspan="8" class="text-left" id="v_etc_0"></td>
@@ -601,7 +579,6 @@
     </div>
   </div>
 
-  <!-- [탭 2] 인적사항 신규 등록 및 수정 폼 (관리자 전용) -->
   <div id="inputSection" class="card hidden">
     <h2 id="formTitle">근로자취적카드 신규 등록</h2>
     <form id="employeeForm" onsubmit="saveEmployee(event)">
@@ -831,7 +808,6 @@
 
 </div>
 
-<!-- Firebase SDK (Modular v10 CDN) -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import {
@@ -863,7 +839,6 @@
     measurementId: "G-97TXFVXD1E"
   };
 
-  // ★ 관리자 구글 이메일 목록
   const ADMIN_EMAILS = [
     "goodsort99@gmail.com"
   ];
@@ -880,7 +855,6 @@
   let selectedEmployee = null;
   let unsubscribeDb = null;
 
-  // 리디렉션 복귀 후 결과 확인
   getRedirectResult(auth).catch((err) => {
     console.error(err);
     alert("Google 리디렉션 로그인 처리 중 오류가 발생했습니다: " + err.message);
@@ -918,6 +892,8 @@
     const logoutBtn = document.getElementById("logoutBtn");
     const authNavBtns = document.getElementById("authNavBtns");
     const loginGate = document.getElementById("loginGate");
+    const searchSection = document.getElementById("searchSection");
+    const inputSection = document.getElementById("inputSection");
     const tabInputBtn = document.getElementById("tabInputBtn");
     const editBtn = document.getElementById("editBtn");
     const deleteBtn = document.getElementById("deleteBtn");
@@ -938,8 +914,13 @@
         tabInputBtn.classList.add("hidden");
         editBtn.classList.add("hidden");
         deleteBtn.classList.add("hidden");
-        switchTab("search");
       }
+
+      // 로그인 즉시 검색 및 A4 카드 영역 표시
+      searchSection.classList.remove("hidden");
+      inputSection.classList.add("hidden");
+      document.getElementById("tabSearchBtn").classList.add("active");
+      tabInputBtn.classList.remove("active");
 
       if (!unsubscribeDb) {
         unsubscribeDb = onValue(employeesRef, (snapshot) => {
@@ -977,8 +958,8 @@
       logoutBtn.classList.add("hidden");
       authNavBtns.classList.add("hidden");
       loginGate.classList.remove("hidden");
-      document.getElementById("searchSection").classList.add("hidden");
-      document.getElementById("inputSection").classList.add("hidden");
+      searchSection.classList.add("hidden");
+      inputSection.classList.add("hidden");
     }
   });
 
@@ -1076,7 +1057,6 @@
     };
   }
 
-  // 신규 저장 또는 기존 수정 저장
   window.saveEmployee = async function(e) {
     e.preventDefault();
     if (!isAdmin) {
@@ -1138,7 +1118,6 @@
     switchTab("input");
   };
 
-  // 선택된 사원 수정 폼 열기
   window.startEditSelected = function() {
     if (!isAdmin) {
       alert("관리자 계정만 수정할 수 있습니다.");
@@ -1204,7 +1183,6 @@
     switchTab("input");
   };
 
-  // 선택된 사원 삭제
   window.deleteSelected = async function() {
     if (!isAdmin) {
       alert("관리자 계정만 삭제할 수 있습니다.");
@@ -1228,7 +1206,6 @@
     }
   };
 
-  // 현재 A4 카드 화면을 단독 HTML 파일로 저장
   window.downloadHtmlSnapshot = function() {
     const pageHtml = document.getElementById("a4Document").outerHTML;
     const fullDoc = `<!DOCTYPE html>
