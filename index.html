@@ -1244,14 +1244,29 @@
     renderEmployeeChips(filtered);
   };
 
-  function renderEmployeeChips(list) {
+function renderEmployeeChips(list) {
     const container = document.getElementById("searchResults");
     if (list.length === 0) {
       container.innerHTML = `<span style="color:#888; font-size:13px;">등록된 사원이 없거나 검색 결과가 없습니다.</span>`;
       return;
     }
-    container.innerHTML = "";
+
+    // 동일 성명 + 취적번호 중복 제거 (가장 최근 기록 1건만 표시)
+    const uniqueMap = new Map();
     list.forEach(emp => {
+      const key = `${(emp.nameKo || "").trim()}__${(emp.chwijukNo || "").trim()}`;
+      const prev = uniqueMap.get(key);
+      const currTime = emp.updatedAt || emp.createdAt || 0;
+      const prevTime = prev ? (prev.updatedAt || prev.createdAt || 0) : -1;
+      if (!prev || currTime >= prevTime) {
+        uniqueMap.set(key, emp);
+      }
+    });
+
+    const dedupedList = Array.from(uniqueMap.values());
+
+    container.innerHTML = "";
+    dedupedList.forEach(emp => {
       const chip = document.createElement("button");
       chip.className = "result-chip" + (selectedEmployee && selectedEmployee.id === emp.id ? " selected" : "");
       chip.textContent = `${emp.nameKo} (${emp.chwijukNo || "번호미입력"})`;
