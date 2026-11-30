@@ -440,7 +440,7 @@
             <td class="bg-label">(한글)</td>
             <td colspan="3" id="v_nameKo" style="font-weight:bold; font-size:13px;"></td>
             <td rowspan="2" class="bg-label">주민등록<br>번호</td>
-            <td rowspan="2" colspan="2" id="v_rrn">000000 - 0000000</td>
+            <td rowspan="2" colspan="2" id="v_rrn">[RRN Omitted]</td>
             <td id="v_genderM">남( &nbsp;&nbsp; )</td>
           </tr>
           <tr>
@@ -813,8 +813,7 @@
   import {
     getAuth,
     GoogleAuthProvider,
-    signInWithRedirect,
-    getRedirectResult,
+    signInWithPopup,
     signOut,
     onAuthStateChanged
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -855,11 +854,6 @@
   let selectedEmployee = null;
   let unsubscribeDb = null;
 
-  getRedirectResult(auth).catch((err) => {
-    console.error(err);
-    alert("Google 리디렉션 로그인 처리 중 오류가 발생했습니다: " + err.message);
-  });
-
   function checkIsAdmin(user) {
     if (!user || !user.email) return false;
     return ADMIN_EMAILS.map(e => e.toLowerCase()).includes(user.email.toLowerCase());
@@ -867,7 +861,7 @@
 
   window.loginWithGoogle = async function() {
     try {
-      await signInWithRedirect(auth, provider);
+      await signInWithPopup(auth, provider);
     } catch (err) {
       console.error(err);
       alert("Google 로그인에 실패했습니다: " + err.message);
@@ -916,7 +910,6 @@
         deleteBtn.classList.add("hidden");
       }
 
-      // 로그인 즉시 검색 및 A4 카드 영역 표시
       searchSection.classList.remove("hidden");
       inputSection.classList.add("hidden");
       document.getElementById("tabSearchBtn").classList.add("active");
