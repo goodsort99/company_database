@@ -17,14 +17,31 @@
     header {
       background-color: #1e3a8a;
       color: white;
-      padding: 14px 20px;
+      padding: 12px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
     }
-    header h1 { margin: 0; font-size: 19px; }
+    header h1 {
+      margin: 0;
+      font-size: 19px;
+      white-space: nowrap;
+    }
+    .header-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 4px 12px;
+      border-radius: 6px;
+    }
+    .header-center img {
+      height: 38px;
+      width: auto;
+      display: block;
+    }
     .header-right {
       display: flex;
       align-items: center;
@@ -364,6 +381,11 @@
 
 <header class="no-print">
   <h1>근로자취적카드 데이터베이스</h1>
+
+  <div class="header-center">
+    <img src="./logo.png" alt="전국항운노동조합연맹 울산항운노동조합" />
+  </div>
+
   <div class="header-right">
     <span id="userBadge" class="user-badge">로그아웃 상태</span>
     <div id="authNavBtns" class="nav-btns hidden">
@@ -1244,14 +1266,13 @@
     renderEmployeeChips(filtered);
   };
 
-function renderEmployeeChips(list) {
+  function renderEmployeeChips(list) {
     const container = document.getElementById("searchResults");
     if (list.length === 0) {
       container.innerHTML = `<span style="color:#888; font-size:13px;">등록된 사원이 없거나 검색 결과가 없습니다.</span>`;
       return;
     }
 
-    // 동일 성명 + 취적번호 중복 제거 (가장 최근 기록 1건만 표시)
     const uniqueMap = new Map();
     list.forEach(emp => {
       const key = `${(emp.nameKo || "").trim()}__${(emp.chwijukNo || "").trim()}`;
