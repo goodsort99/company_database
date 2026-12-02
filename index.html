@@ -12,6 +12,7 @@
       padding: 0;
       background-color: #f3f4f6;
       color: #111;
+      -webkit-text-size-adjust: 100%;
     }
 
     header {
@@ -27,20 +28,23 @@
     header h1 {
       margin: 0;
       font-size: 19px;
-      white-space: nowrap;
+      line-height: 1.3;
     }
     .header-center {
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.96);
       padding: 4px 12px;
       border-radius: 6px;
+      max-width: 100%;
     }
     .header-center img {
       height: 38px;
+      max-width: 100%;
       width: auto;
       display: block;
+      object-fit: contain;
     }
     .header-right {
       display: flex;
@@ -49,10 +53,13 @@
       flex-wrap: wrap;
     }
     .user-badge {
-      background: rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.16);
       padding: 6px 12px;
       border-radius: 20px;
       font-size: 12.5px;
+      line-height: 1.3;
+      max-width: 100%;
+      word-break: break-all;
     }
     .nav-btns {
       display: flex;
@@ -68,6 +75,7 @@
       cursor: pointer;
       font-size: 13px;
       font-weight: bold;
+      line-height: 1.3;
     }
     .nav-btns button:hover, .auth-btn:hover { background: #1d4ed8; }
     .nav-btns button.active {
@@ -98,6 +106,7 @@
       border-bottom: 2px solid #1e3a8a;
       padding-bottom: 10px;
       font-size: 18px;
+      line-height: 1.35;
     }
 
     .login-box {
@@ -108,6 +117,7 @@
       color: #4b5563;
       margin-bottom: 20px;
       font-size: 15px;
+      line-height: 1.6;
     }
 
     .form-grid {
@@ -119,32 +129,43 @@
     .form-group {
       display: flex;
       flex-direction: column;
+      min-width: 0;
     }
     .form-group.full { grid-column: 1 / -1; }
     .form-group label {
       font-size: 13px;
       font-weight: bold;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
       color: #374151;
+      line-height: 1.35;
     }
     .form-group input, .form-group select {
-      padding: 8px 10px;
+      padding: 9px 11px;
       border: 1px solid #d1d5db;
-      border-radius: 5px;
+      border-radius: 6px;
       font-size: 14px;
+      min-height: 40px;
+      background: #fff;
     }
     .sub-section-title {
       font-weight: bold;
       margin: 20px 0 10px;
-      padding: 6px 10px;
+      padding: 7px 10px;
       background: #eff6ff;
       border-left: 4px solid #2563eb;
       font-size: 14px;
+      line-height: 1.35;
+    }
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-bottom: 12px;
     }
     .table-input {
       width: 100%;
+      min-width: 560px;
       border-collapse: collapse;
-      margin-bottom: 12px;
       font-size: 13px;
     }
     .table-input th, .table-input td {
@@ -156,8 +177,10 @@
     .table-input input {
       width: 100%;
       border: 1px solid #e5e7eb;
-      padding: 5px;
+      padding: 6px 7px;
       font-size: 13px;
+      min-height: 34px;
+      border-radius: 4px;
     }
 
     .btn-row {
@@ -166,60 +189,25 @@
       flex-wrap: wrap;
       align-items: center;
     }
-    .btn-primary {
-      background-color: #1d4ed8;
-      color: white;
+    .btn-primary, .btn-secondary, .btn-print, .btn-edit, .btn-delete {
       border: none;
-      padding: 10px 20px;
+      padding: 10px 18px;
       border-radius: 6px;
       font-size: 14px;
       font-weight: bold;
       cursor: pointer;
+      min-height: 42px;
+      line-height: 1.25;
     }
+    .btn-primary { background-color: #1d4ed8; color: white; }
     .btn-primary:hover { background-color: #1e40af; }
-    .btn-secondary {
-      background-color: #6b7280;
-      color: white;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 6px;
-      font-size: 14px;
-      font-weight: bold;
-      cursor: pointer;
-    }
+    .btn-secondary { background-color: #6b7280; color: white; }
     .btn-secondary:hover { background-color: #4b5563; }
-    .btn-print {
-      background-color: #059669;
-      color: white;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 6px;
-      font-size: 14px;
-      font-weight: bold;
-      cursor: pointer;
-    }
+    .btn-print { background-color: #059669; color: white; }
     .btn-print:hover { background-color: #047857; }
-    .btn-edit {
-      background-color: #d97706;
-      color: white;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 6px;
-      font-size: 14px;
-      font-weight: bold;
-      cursor: pointer;
-    }
+    .btn-edit { background-color: #d97706; color: white; }
     .btn-edit:hover { background-color: #b45309; }
-    .btn-delete {
-      background-color: #dc2626;
-      color: white;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 6px;
-      font-size: 14px;
-      font-weight: bold;
-      cursor: pointer;
-    }
+    .btn-delete { background-color: #dc2626; color: white; }
     .btn-delete:hover { background-color: #b91c1c; }
 
     .search-bar {
@@ -230,11 +218,12 @@
     }
     .search-bar input {
       flex: 1;
-      min-width: 220px;
+      min-width: 200px;
       padding: 10px 14px;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
       font-size: 15px;
+      min-height: 42px;
     }
     .search-results {
       display: flex;
@@ -251,6 +240,7 @@
       font-size: 14px;
       font-weight: bold;
       border: 1px solid #c7d2fe;
+      min-height: 36px;
     }
     .result-chip:hover { background: #c7d2fe; }
     .result-chip.selected {
@@ -265,7 +255,7 @@
       flex-wrap: wrap;
       gap: 10px;
       margin-bottom: 16px;
-      padding: 10px 12px;
+      padding: 12px;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 6px;
@@ -274,12 +264,14 @@
       font-size: 14px;
       font-weight: bold;
       color: #1e293b;
+      line-height: 1.4;
     }
 
     .a4-wrapper {
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       background: #525659;
-      padding: 20px;
+      padding: 16px;
       border-radius: 8px;
     }
     .a4-page {
@@ -357,6 +349,92 @@
 
     .hidden { display: none !important; }
 
+    /* 모바일 반응형 개선 */
+    @media (max-width: 768px) {
+      header {
+        padding: 12px 14px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      header h1 {
+        font-size: 17px;
+        text-align: center;
+      }
+      .header-center {
+        padding: 5px 10px;
+        justify-content: center;
+      }
+      .header-center img {
+        height: 32px;
+      }
+      .header-right {
+        justify-content: center;
+        gap: 8px;
+      }
+      .nav-btns {
+        width: 100%;
+        justify-content: center;
+      }
+      .nav-btns button, .auth-btn {
+        padding: 8px 12px;
+        font-size: 12.5px;
+      }
+
+      .container {
+        margin: 14px auto;
+        padding: 0 10px;
+      }
+      .card {
+        padding: 15px 13px;
+        border-radius: 8px;
+        margin-bottom: 14px;
+      }
+      .card h2 {
+        font-size: 16px;
+      }
+      .login-box {
+        padding: 32px 14px;
+      }
+      .login-box p {
+        font-size: 13.5px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .search-bar {
+        flex-direction: column;
+      }
+      .search-bar input,
+      .search-bar .btn-primary {
+        width: 100%;
+      }
+      .action-bar {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 10px;
+      }
+      .action-bar .btn-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .action-bar .btn-row button {
+        width: 100%;
+        padding: 9px 10px;
+        font-size: 12.5px;
+      }
+      .result-chip {
+        font-size: 13px;
+        padding: 7px 12px;
+      }
+      .a4-wrapper {
+        padding: 10px;
+      }
+    }
+
     @media print {
       body { background: white; }
       header, .no-print { display: none !important; }
@@ -383,7 +461,7 @@
   <h1>근로자취적카드 데이터베이스</h1>
 
   <div class="header-center">
-    <img src="./logo.png" alt="전국항운노동조합연맹 울산항운노동조합" />
+    <img src="./logo.jpg" alt="전국항운노동조합연맹 울산항운노동조합" />
   </div>
 
   <div class="header-right">
@@ -712,73 +790,77 @@
       </div>
 
       <div class="sub-section-title">4. 가족상황 (최대 4명)</div>
-      <table class="table-input">
-        <thead>
-          <tr>
-            <th>관계</th>
-            <th>성명</th>
-            <th>생년월일</th>
-            <th>직업</th>
-            <th>특기사항</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><input type="text" id="f_fam_rel_0" placeholder="배우자" /></td>
-            <td><input type="text" id="f_fam_name_0" /></td>
-            <td><input type="text" id="f_fam_birth_0" placeholder="78.03.15." /></td>
-            <td><input type="text" id="f_fam_job_0" /></td>
-            <td><input type="text" id="f_fam_note_0" /></td>
-          </tr>
-          <tr>
-            <td><input type="text" id="f_fam_rel_1" placeholder="자" /></td>
-            <td><input type="text" id="f_fam_name_1" /></td>
-            <td><input type="text" id="f_fam_birth_1" /></td>
-            <td><input type="text" id="f_fam_job_1" /></td>
-            <td><input type="text" id="f_fam_note_1" /></td>
-          </tr>
-          <tr>
-            <td><input type="text" id="f_fam_rel_2" /></td>
-            <td><input type="text" id="f_fam_name_2" /></td>
-            <td><input type="text" id="f_fam_birth_2" /></td>
-            <td><input type="text" id="f_fam_job_2" /></td>
-            <td><input type="text" id="f_fam_note_2" /></td>
-          </tr>
-          <tr>
-            <td><input type="text" id="f_fam_rel_3" /></td>
-            <td><input type="text" id="f_fam_name_3" /></td>
-            <td><input type="text" id="f_fam_birth_3" /></td>
-            <td><input type="text" id="f_fam_job_3" /></td>
-            <td><input type="text" id="f_fam_note_3" /></td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="table-input">
+          <thead>
+            <tr>
+              <th>관계</th>
+              <th>성명</th>
+              <th>생년월일</th>
+              <th>직업</th>
+              <th>특기사항</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><input type="text" id="f_fam_rel_0" placeholder="배우자" /></td>
+              <td><input type="text" id="f_fam_name_0" /></td>
+              <td><input type="text" id="f_fam_birth_0" placeholder="78.03.15." /></td>
+              <td><input type="text" id="f_fam_job_0" /></td>
+              <td><input type="text" id="f_fam_note_0" /></td>
+            </tr>
+            <tr>
+              <td><input type="text" id="f_fam_rel_1" placeholder="자" /></td>
+              <td><input type="text" id="f_fam_name_1" /></td>
+              <td><input type="text" id="f_fam_birth_1" /></td>
+              <td><input type="text" id="f_fam_job_1" /></td>
+              <td><input type="text" id="f_fam_note_1" /></td>
+            </tr>
+            <tr>
+              <td><input type="text" id="f_fam_rel_2" /></td>
+              <td><input type="text" id="f_fam_name_2" /></td>
+              <td><input type="text" id="f_fam_birth_2" /></td>
+              <td><input type="text" id="f_fam_job_2" /></td>
+              <td><input type="text" id="f_fam_note_2" /></td>
+            </tr>
+            <tr>
+              <td><input type="text" id="f_fam_rel_3" /></td>
+              <td><input type="text" id="f_fam_name_3" /></td>
+              <td><input type="text" id="f_fam_birth_3" /></td>
+              <td><input type="text" id="f_fam_job_3" /></td>
+              <td><input type="text" id="f_fam_note_3" /></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
       <div class="sub-section-title">5. 항운 경력 (최대 2건)</div>
-      <table class="table-input">
-        <thead>
-          <tr>
-            <th>기간</th>
-            <th>소속 / 부서</th>
-            <th>직책</th>
-            <th>비고</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><input type="text" id="f_hang_period_0" placeholder="2010.05 ~ 현재" /></td>
-            <td><input type="text" id="f_hang_dept_0" /></td>
-            <td><input type="text" id="f_hang_role_0" /></td>
-            <td><input type="text" id="f_hang_note_0" /></td>
-          </tr>
-          <tr>
-            <td><input type="text" id="f_hang_period_1" /></td>
-            <td><input type="text" id="f_hang_dept_1" /></td>
-            <td><input type="text" id="f_hang_role_1" /></td>
-            <td><input type="text" id="f_hang_note_1" /></td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="table-input">
+          <thead>
+            <tr>
+              <th>기간</th>
+              <th>소속 / 부서</th>
+              <th>직책</th>
+              <th>비고</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><input type="text" id="f_hang_period_0" placeholder="2010.05 ~ 현재" /></td>
+              <td><input type="text" id="f_hang_dept_0" /></td>
+              <td><input type="text" id="f_hang_role_0" /></td>
+              <td><input type="text" id="f_hang_note_0" /></td>
+            </tr>
+            <tr>
+              <td><input type="text" id="f_hang_period_1" /></td>
+              <td><input type="text" id="f_hang_dept_1" /></td>
+              <td><input type="text" id="f_hang_role_1" /></td>
+              <td><input type="text" id="f_hang_note_1" /></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
       <div class="sub-section-title">6. 학력 및 추천인</div>
       <div class="form-grid">
