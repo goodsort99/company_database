@@ -189,7 +189,7 @@
       flex-wrap: wrap;
       align-items: center;
     }
-    .btn-primary, .btn-secondary, .btn-print, .btn-edit, .btn-delete {
+    .btn-primary, .btn-secondary, .btn-print, .btn-edit, .btn-delete, .btn-toggle-all {
       border: none;
       padding: 10px 18px;
       border-radius: 6px;
@@ -209,11 +209,19 @@
     .btn-edit:hover { background-color: #b45309; }
     .btn-delete { background-color: #dc2626; color: white; }
     .btn-delete:hover { background-color: #b91c1c; }
+    .btn-toggle-all {
+      background-color: #e2e8f0;
+      color: #1e293b;
+      padding: 8px 13px;
+      min-height: 38px;
+      font-size: 13px;
+    }
+    .btn-toggle-all:hover { background-color: #cbd5e1; }
 
     .search-bar {
       display: flex;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
       flex-wrap: wrap;
     }
     .search-bar input {
@@ -225,19 +233,90 @@
       font-size: 15px;
       min-height: 42px;
     }
-    .search-results {
+    .group-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .group-hint {
+      font-size: 12.5px;
+      color: #64748b;
+    }
+
+    /* 연락소 카테고리 & 접기/펼치기 스타일 */
+    .branch-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .branch-group {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .branch-header {
+      width: 100%;
+      background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 100%);
+      color: #ffffff;
+      border: none;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+      text-align: left;
+      transition: filter 0.15s ease;
+    }
+    .branch-header:hover {
+      filter: brightness(1.06);
+    }
+    .branch-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .branch-arrow {
+      display: inline-block;
+      width: 16px;
+      font-size: 12px;
+      transition: transform 0.2s ease;
+    }
+    .branch-group.collapsed .branch-arrow {
+      transform: rotate(-90deg);
+    }
+    .branch-count {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .branch-body {
+      padding: 12px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 14px;
     }
+    .branch-group.collapsed .branch-body {
+      display: none;
+    }
+
     .result-chip {
       padding: 8px 14px;
       background: #e0e7ff;
       color: #1e3a8a;
       border-radius: 20px;
       cursor: pointer;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: bold;
       border: 1px solid #c7d2fe;
       min-height: 36px;
@@ -248,6 +327,7 @@
       color: #ffffff;
       border-color: #1e3a8a;
     }
+
     .action-bar {
       display: flex;
       justify-content: space-between;
@@ -349,7 +429,6 @@
 
     .hidden { display: none !important; }
 
-    /* 모바일 반응형 개선 */
     @media (max-width: 768px) {
       header {
         padding: 12px 14px;
@@ -486,12 +565,21 @@
 
   <div id="searchSection" class="card hidden">
     <div class="no-print">
-      <h2>사원 검색 (이름 조회)</h2>
+      <h2>사원 검색 (연락소별 · 이름 조회)</h2>
       <div class="search-bar">
-        <input type="text" id="searchInput" placeholder="검색할 사원의 한글 성명을 입력하세요 (예: 홍길동)" onkeyup="filterEmployees()" />
+        <input type="text" id="searchInput" placeholder="검색할 사원의 한글 성명 또는 연락소를 입력하세요 (예: 홍길동, 제1)" onkeyup="filterEmployees()" />
         <button class="btn-primary" onclick="filterEmployees()">검색</button>
       </div>
-      <div id="searchResults" class="search-results">
+
+      <div class="group-toolbar">
+        <span class="group-hint">연락소 막대를 클릭하면 해당 소속 사원 목록을 접거나 펼칠 수 있습니다.</span>
+        <div class="btn-row" style="gap:6px;">
+          <button type="button" class="btn-toggle-all" onclick="setAllBranchesCollapsed(false)">▼ 전체 펼치기</button>
+          <button type="button" class="btn-toggle-all" onclick="setAllBranchesCollapsed(true)">▲ 전체 접기</button>
+        </div>
+      </div>
+
+      <div id="searchResults" class="branch-groups">
         <span style="color:#666; font-size:13px;">등록된 사원이 없거나 검색 결과가 없습니다.</span>
       </div>
 
@@ -958,6 +1046,9 @@
   let selectedEmployee = null;
   let unsubscribeDb = null;
 
+  // 연락소별 접힘 상태 저장 (기본값: false = 펼쳐짐)
+  const collapsedBranches = new Set();
+
   function checkIsAdmin(user) {
     if (!user || !user.email) return false;
     return ADMIN_EMAILS.map(e => e.toLowerCase()).includes(user.email.toLowerCase());
@@ -1338,23 +1429,52 @@
     URL.revokeObjectURL(url);
   };
 
+  function getBranchLabel(branchVal) {
+    const clean = (branchVal || "").toString().trim();
+    if (!clean || clean === "0" || clean === "미입력") {
+      return "연락소 미지정";
+    }
+    return clean.endsWith("연락소") ? clean : `${clean} 연락소`;
+  }
+
   window.filterEmployees = function() {
-    const keyword = document.getElementById("searchInput").value.trim();
+    const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
     if (!keyword) {
-      renderEmployeeChips(allEmployees);
+      renderBranchGroups(allEmployees, false);
       return;
     }
-    const filtered = allEmployees.filter(emp => emp.nameKo && emp.nameKo.includes(keyword));
-    renderEmployeeChips(filtered);
+    const filtered = allEmployees.filter(emp => {
+      const nameMatch = emp.nameKo && emp.nameKo.toLowerCase().includes(keyword);
+      const branchLabel = getBranchLabel(emp.branch).toLowerCase();
+      const branchRaw = (emp.branch || "").toLowerCase();
+      const chwijukMatch = (emp.chwijukNo || "").toLowerCase().includes(keyword);
+      return nameMatch || branchLabel.includes(keyword) || branchRaw.includes(keyword) || chwijukMatch;
+    });
+    renderBranchGroups(filtered, true);
   };
 
-  function renderEmployeeChips(list) {
+  window.setAllBranchesCollapsed = function(collapse) {
+    const groups = document.querySelectorAll(".branch-group");
+    groups.forEach(group => {
+      const key = group.dataset.branchKey;
+      if (collapse) {
+        group.classList.add("collapsed");
+        if (key) collapsedBranches.add(key);
+      } else {
+        group.classList.remove("collapsed");
+        if (key) collapsedBranches.delete(key);
+      }
+    });
+  };
+
+  function renderBranchGroups(list, isSearching) {
     const container = document.getElementById("searchResults");
     if (list.length === 0) {
       container.innerHTML = `<span style="color:#888; font-size:13px;">등록된 사원이 없거나 검색 결과가 없습니다.</span>`;
       return;
     }
 
+    // 동일 성명 + 취적번호 중복 제거 (최신 1건만 유지)
     const uniqueMap = new Map();
     list.forEach(emp => {
       const key = `${(emp.nameKo || "").trim()}__${(emp.chwijukNo || "").trim()}`;
@@ -1365,19 +1485,72 @@
         uniqueMap.set(key, emp);
       }
     });
-
     const dedupedList = Array.from(uniqueMap.values());
 
-    container.innerHTML = "";
+    // 연락소별 그룹화
+    const branchMap = new Map();
     dedupedList.forEach(emp => {
-      const chip = document.createElement("button");
-      chip.className = "result-chip" + (selectedEmployee && selectedEmployee.id === emp.id ? " selected" : "");
-      chip.textContent = `${emp.nameKo} (${emp.chwijukNo || "번호미입력"})`;
-      chip.onclick = () => {
-        selectEmployee(emp);
-        filterEmployees();
+      const label = getBranchLabel(emp.branch);
+      if (!branchMap.has(label)) {
+        branchMap.set(label, []);
+      }
+      branchMap.get(label).push(emp);
+    });
+
+    // 연락소 이름순 정렬 (연락소 미지정은 맨 뒤로)
+    const sortedBranches = Array.from(branchMap.keys()).sort((a, b) => {
+      if (a === "연락소 미지정") return 1;
+      if (b === "연락소 미지정") return -1;
+      return a.localeCompare(b, "ko", { numeric: true });
+    });
+
+    container.innerHTML = "";
+
+    sortedBranches.forEach(branchLabel => {
+      const members = branchMap.get(branchLabel);
+      const isCollapsed = !isSearching && collapsedBranches.has(branchLabel);
+
+      const groupEl = document.createElement("div");
+      groupEl.className = "branch-group" + (isCollapsed ? " collapsed" : "");
+      groupEl.dataset.branchKey = branchLabel;
+
+      const headerBtn = document.createElement("button");
+      headerBtn.type = "button";
+      headerBtn.className = "branch-header";
+      headerBtn.innerHTML = `
+        <span class="branch-header-left">
+          <span class="branch-arrow">▼</span>
+          <span>${branchLabel}</span>
+        </span>
+        <span class="branch-count">${members.length}명</span>
+      `;
+      headerBtn.onclick = () => {
+        groupEl.classList.toggle("collapsed");
+        if (groupEl.classList.contains("collapsed")) {
+          collapsedBranches.add(branchLabel);
+        } else {
+          collapsedBranches.delete(branchLabel);
+        }
       };
-      container.appendChild(chip);
+
+      const bodyEl = document.createElement("div");
+      bodyEl.className = "branch-body";
+
+      members.forEach(emp => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "result-chip" + (selectedEmployee && selectedEmployee.id === emp.id ? " selected" : "");
+        chip.textContent = `${emp.nameKo} (${emp.chwijukNo || "번호미입력"})`;
+        chip.onclick = () => {
+          selectEmployee(emp);
+          filterEmployees();
+        };
+        bodyEl.appendChild(chip);
+      });
+
+      groupEl.appendChild(headerBtn);
+      groupEl.appendChild(bodyEl);
+      container.appendChild(groupEl);
     });
   }
 
