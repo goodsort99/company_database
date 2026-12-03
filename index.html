@@ -347,11 +347,17 @@
     }
 
     .a4-wrapper {
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
+      overflow: hidden;
       background: #525659;
       padding: 16px;
       border-radius: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .a4-scale-box {
+      width: 210mm;
+      transform-origin: top center;
     }
     .a4-page {
       width: 210mm;
@@ -509,7 +515,7 @@
         padding: 7px 12px;
       }
       .a4-wrapper {
-        padding: 10px;
+        padding: 8px;
       }
     }
 
@@ -518,7 +524,8 @@
       header, .no-print { display: none !important; }
       .container { margin: 0; padding: 0; max-width: 100%; }
       .card { box-shadow: none; padding: 0; margin: 0; }
-      .a4-wrapper { background: white; padding: 0; overflow: visible; }
+      .a4-wrapper { background: white; padding: 0; overflow: visible; display: block; height: auto !important; }
+      .a4-scale-box { transform: none !important; width: 210mm; height: auto !important; }
       .a4-page {
         box-shadow: none;
         margin: 0;
@@ -571,7 +578,7 @@
       </div>
 
       <div class="group-toolbar">
-        <span class="group-hint">기본 상태는 접혀 있습니다. 연락소 막대를 클릭해 펼쳐보세요.</span>
+        <span class="group-hint">기본 상태는 접혀 있습니다. 연락소 막대를 클릭해 사원을 선택하세요.</span>
         <div class="btn-row" style="gap:6px;">
           <button type="button" class="btn-toggle-all" onclick="setAllBranchesCollapsed(false)">▼ 전체 펼치기</button>
           <button type="button" class="btn-toggle-all" onclick="setAllBranchesCollapsed(true)">▲ 전체 접기</button>
@@ -582,7 +589,7 @@
         <span style="color:#666; font-size:13px;">등록된 사원이 없거나 검색 결과가 없습니다.</span>
       </div>
 
-      <div class="action-bar">
+      <div id="actionBar" class="action-bar hidden">
         <div class="current-target">
           선택된 사원: <span id="selectedEmpLabel">없음</span>
         </div>
@@ -595,208 +602,207 @@
       </div>
     </div>
 
-    <div class="a4-wrapper">
-      <div class="a4-page" id="a4Document">
-        <div class="doc-top">
-          <div class="doc-meta-left">
-            <div>취적번호 : <span id="v_chwijukNo">00-0000</span></div>
-            <div>지방협회 일련번호 : <span id="v_assocSerial">울0000</span></div>
+    <div id="a4PreviewContainer" class="a4-wrapper hidden">
+      <div id="a4ScaleBox" class="a4-scale-box">
+        <div class="a4-page" id="a4Document">
+          <div class="doc-top">
+            <div class="doc-meta-left">
+              <div>취적번호 : <span id="v_chwijukNo">00-0000</span></div>
+              <div>지방협회 일련번호 : <span id="v_assocSerial">울0000</span></div>
+            </div>
+            <div class="doc-title">근로자취적카드</div>
+            <div class="photo-box" id="v_photoBox">사진</div>
           </div>
-          <div class="doc-title">근로자취적카드</div>
-          <div class="photo-box" id="v_photoBox">사진</div>
+          <div class="doc-date">
+            작성일자: <span id="v_writeDate">2026 년 11 월 30 일</span>
+          </div>
+
+          <table class="form-sheet">
+            <colgroup>
+              <col style="width: 6%;">
+              <col style="width: 8%;">
+              <col style="width: 14%;">
+              <col style="width: 14%;">
+              <col style="width: 10%;">
+              <col style="width: 12%;">
+              <col style="width: 12%;">
+              <col style="width: 12%;">
+              <col style="width: 12%;">
+            </colgroup>
+
+            <tr>
+              <td rowspan="2" class="bg-label">성<br>명</td>
+              <td class="bg-label">(한글)</td>
+              <td colspan="3" id="v_nameKo" style="font-weight:bold; font-size:13px;"></td>
+              <td rowspan="2" class="bg-label">주민등록<br>번호</td>
+              <td rowspan="2" colspan="2" id="v_rrn">[RRN Omitted]</td>
+              <td id="v_genderM">남( &nbsp;&nbsp; )</td>
+            </tr>
+            <tr>
+              <td class="bg-label">(한자)</td>
+              <td colspan="3" id="v_nameHanja"></td>
+              <td id="v_genderF">여( &nbsp;&nbsp; )</td>
+            </tr>
+
+            <tr>
+              <td colspan="2" class="bg-label">주 &nbsp;&nbsp;&nbsp; 소</td>
+              <td colspan="7" class="text-left" id="v_address"></td>
+            </tr>
+
+            <tr>
+              <td colspan="2" class="bg-label">소 &nbsp;&nbsp;&nbsp; 속</td>
+              <td colspan="3" id="v_unionName">울산항운노동조합</td>
+              <td colspan="2"><span id="v_branch">0</span> 연락소</td>
+              <td><span id="v_ban">0</span> 반</td>
+              <td><span id="v_branchExtra"></span></td>
+            </tr>
+
+            <tr>
+              <td colspan="2" class="bg-label">노조가입일</td>
+              <td colspan="3" id="v_joinDate">0 년 &nbsp; 0 월 &nbsp; 0 일</td>
+              <td class="bg-label">최종학력</td>
+              <td id="v_finalEdu"></td>
+              <td class="bg-label">주요경력</td>
+              <td id="v_mainCareer"></td>
+            </tr>
+
+            <tr>
+              <td colspan="2" class="bg-label">신 &nbsp;&nbsp;&nbsp; 장</td>
+              <td><span id="v_height"></span> CM</td>
+              <td class="bg-label">몸무게</td>
+              <td><span id="v_weight"></span> KG</td>
+              <td class="bg-label">시 &nbsp;&nbsp;&nbsp; 력</td>
+              <td>좌(<span id="v_eyeL">0.0</span>)/우(<span id="v_eyeR">0.0</span>)</td>
+              <td class="bg-label">주요병력</td>
+              <td id="v_medicalHistory">없 음</td>
+            </tr>
+
+            <tr>
+              <td colspan="2" class="bg-label">병 &nbsp;&nbsp;&nbsp; 역</td>
+              <td colspan="7" id="v_military">
+                동원예비군( &nbsp; ) / 일반예비군( &nbsp; ) / 민방위( &nbsp; ) / 여직원( &nbsp; ) / 기 타( &nbsp; )
+              </td>
+            </tr>
+
+            <tr>
+              <td rowspan="7" class="bg-label">가<br>족<br>상<br>황</td>
+              <td class="bg-label">관 계</td>
+              <td colspan="2" class="bg-label">성 명</td>
+              <td colspan="2" class="bg-label">생년월일</td>
+              <td class="bg-label">직 업</td>
+              <td colspan="2" class="bg-label">특 기 사 항</td>
+            </tr>
+            <tr>
+              <td id="v_fam_rel_0"></td>
+              <td colspan="2" id="v_fam_name_0"></td>
+              <td colspan="2" id="v_fam_birth_0"></td>
+              <td id="v_fam_job_0"></td>
+              <td colspan="2" id="v_fam_note_0"></td>
+            </tr>
+            <tr>
+              <td id="v_fam_rel_1"></td>
+              <td colspan="2" id="v_fam_name_1"></td>
+              <td colspan="2" id="v_fam_birth_1"></td>
+              <td id="v_fam_job_1"></td>
+              <td colspan="2" id="v_fam_note_1"></td>
+            </tr>
+            <tr>
+              <td id="v_fam_rel_2"></td>
+              <td colspan="2" id="v_fam_name_2"></td>
+              <td colspan="2" id="v_fam_birth_2"></td>
+              <td id="v_fam_job_2"></td>
+              <td colspan="2" id="v_fam_note_2"></td>
+            </tr>
+            <tr>
+              <td id="v_fam_rel_3"></td>
+              <td colspan="2" id="v_fam_name_3"></td>
+              <td colspan="2" id="v_fam_birth_3"></td>
+              <td id="v_fam_job_3"></td>
+              <td colspan="2" id="v_fam_note_3"></td>
+            </tr>
+            <tr>
+              <td id="v_fam_rel_4"></td>
+              <td colspan="2" id="v_fam_name_4"></td>
+              <td colspan="2" id="v_fam_birth_4"></td>
+              <td id="v_fam_job_4"></td>
+              <td colspan="2" id="v_fam_note_4"></td>
+            </tr>
+            <tr>
+              <td id="v_fam_rel_5"></td>
+              <td colspan="2" id="v_fam_name_5"></td>
+              <td colspan="2" id="v_fam_birth_5"></td>
+              <td id="v_fam_job_5"></td>
+              <td colspan="2" id="v_fam_note_5"></td>
+            </tr>
+
+            <tr>
+              <td rowspan="5" class="bg-label">항<br><br>운</td>
+              <td colspan="2" class="bg-label">기 간</td>
+              <td colspan="3" class="bg-label">소속 / 부서</td>
+              <td class="bg-label">직 책</td>
+              <td colspan="2" class="bg-label">비 고</td>
+            </tr>
+            <tr>
+              <td colspan="2" id="v_hang_period_0"></td>
+              <td colspan="3" id="v_hang_dept_0"></td>
+              <td id="v_hang_role_0"></td>
+              <td colspan="2" id="v_hang_note_0"></td>
+            </tr>
+            <tr>
+              <td colspan="2" id="v_hang_period_1"></td>
+              <td colspan="3" id="v_hang_dept_1"></td>
+              <td id="v_hang_role_1"></td>
+              <td colspan="2" id="v_hang_note_1"></td>
+            </tr>
+            <tr>
+              <td colspan="2" id="v_hang_period_2"></td>
+              <td colspan="3" id="v_hang_dept_2"></td>
+              <td id="v_hang_role_2"></td>
+              <td colspan="2" id="v_hang_note_2"></td>
+            </tr>
+            <tr>
+              <td colspan="2" id="v_hang_period_3"></td>
+              <td colspan="3" id="v_hang_dept_3"></td>
+              <td id="v_hang_role_3"></td>
+              <td colspan="2" id="v_hang_note_3"></td>
+            </tr>
+
+            <tr>
+              <td rowspan="4" class="bg-label">학<br><br>력</td>
+              <td colspan="5" class="text-left">· <span id="v_edu_0"></span></td>
+              <td colspan="3" class="bg-label">추 천 인 (성명 / 관계 / 연락처)</td>
+            </tr>
+            <tr>
+              <td colspan="5" class="text-left">· <span id="v_edu_1"></span></td>
+              <td colspan="3" id="v_rec_0"></td>
+            </tr>
+            <tr>
+              <td colspan="5" class="text-left">· <span id="v_edu_2"></span></td>
+              <td colspan="3" id="v_rec_1"></td>
+            </tr>
+            <tr>
+              <td colspan="5" class="text-left">· <span id="v_edu_3"></span></td>
+              <td colspan="3" id="v_rec_2"></td>
+            </tr>
+
+            <tr>
+              <td rowspan="5" class="bg-label">기<br><br>타</td>
+              <td colspan="8" class="text-left" id="v_etc_0"></td>
+            </tr>
+            <tr>
+              <td colspan="8" class="text-left" id="v_etc_1"></td>
+            </tr>
+            <tr>
+              <td colspan="8" class="text-left" id="v_etc_2"></td>
+            </tr>
+            <tr>
+              <td colspan="8" class="text-left" id="v_etc_3"></td>
+            </tr>
+            <tr>
+              <td colspan="8" class="text-left" id="v_etc_4"></td>
+            </tr>
+          </table>
         </div>
-        <div class="doc-date">
-          작성일자: <span id="v_writeDate">2026 년 11 월 30 일</span>
-        </div>
-
-        <table class="form-sheet">
-          <colgroup>
-            <col style="width: 6%;">
-            <col style="width: 8%;">
-            <col style="width: 14%;">
-            <col style="width: 14%;">
-            <col style="width: 10%;">
-            <col style="width: 12%;">
-            <col style="width: 12%;">
-            <col style="width: 12%;">
-            <col style="width: 12%;">
-          </colgroup>
-
-          <tr>
-            <td rowspan="2" class="bg-label">성<br>명</td>
-            <td class="bg-label">(한글)</td>
-            <td colspan="3" id="v_nameKo" style="font-weight:bold; font-size:13px;"></td>
-            <td rowspan="2" class="bg-label">주민등록<br>번호</td>
-            <td rowspan="2" colspan="2" id="v_rrn">[RRN Omitted]</td>
-            <td id="v_genderM">남( &nbsp;&nbsp; )</td>
-          </tr>
-          <tr>
-            <td class="bg-label">(한자)</td>
-            <td colspan="3" id="v_nameHanja"></td>
-            <td id="v_genderF">여( &nbsp;&nbsp; )</td>
-          </tr>
-
-          <tr>
-            <td colspan="2" class="bg-label">주 &nbsp;&nbsp;&nbsp; 소</td>
-            <td colspan="7" class="text-left" id="v_address"></td>
-          </tr>
-
-          <tr>
-            <td colspan="2" class="bg-label">소 &nbsp;&nbsp;&nbsp; 속</td>
-            <td colspan="3" id="v_unionName">울산항운노동조합</td>
-            <td colspan="2"><span id="v_branch">0</span> 연락소</td>
-            <td><span id="v_ban">0</span> 반</td>
-            <td><span id="v_branchExtra"></span></td>
-          </tr>
-
-          <tr>
-            <td colspan="2" class="bg-label">노조가입일</td>
-            <td colspan="3" id="v_joinDate">0 년 &nbsp; 0 월 &nbsp; 0 일</td>
-            <td class="bg-label">최종학력</td>
-            <td id="v_finalEdu"></td>
-            <td class="bg-label">주요경력</td>
-            <td id="v_mainCareer"></td>
-          </tr>
-
-          <tr>
-            <td colspan="2" class="bg-label">신 &nbsp;&nbsp;&nbsp; 장</td>
-            <td><span id="v_height"></span> CM</td>
-            <td class="bg-label">몸무게</td>
-            <td><span id="v_weight"></span> KG</td>
-            <td class="bg-label">시 &nbsp;&nbsp;&nbsp; 력</td>
-            <td>좌(<span id="v_eyeL">0.0</span>)/우(<span id="v_eyeR">0.0</span>)</td>
-            <td class="bg-label">주요병력</td>
-            <td id="v_medicalHistory">없 음</td>
-          </tr>
-
-          <tr>
-            <td colspan="2" class="bg-label">병 &nbsp;&nbsp;&nbsp; 역</td>
-            <td colspan="7" id="v_military">
-              동원예비군( &nbsp; ) / 일반예비군( &nbsp; ) / 민방위( &nbsp; ) / 여직원( &nbsp; ) / 기 타( &nbsp; )
-            </td>
-          </tr>
-
-          <!-- 가족상황 (헤더 1행 + 6행 = rowspan 7) -->
-          <tr>
-            <td rowspan="7" class="bg-label">가<br>족<br>상<br>황</td>
-            <td class="bg-label">관 계</td>
-            <td colspan="2" class="bg-label">성 명</td>
-            <td colspan="2" class="bg-label">생년월일</td>
-            <td class="bg-label">직 업</td>
-            <td colspan="2" class="bg-label">특 기 사 항</td>
-          </tr>
-          <tr>
-            <td id="v_fam_rel_0"></td>
-            <td colspan="2" id="v_fam_name_0"></td>
-            <td colspan="2" id="v_fam_birth_0"></td>
-            <td id="v_fam_job_0"></td>
-            <td colspan="2" id="v_fam_note_0"></td>
-          </tr>
-          <tr>
-            <td id="v_fam_rel_1"></td>
-            <td colspan="2" id="v_fam_name_1"></td>
-            <td colspan="2" id="v_fam_birth_1"></td>
-            <td id="v_fam_job_1"></td>
-            <td colspan="2" id="v_fam_note_1"></td>
-          </tr>
-          <tr>
-            <td id="v_fam_rel_2"></td>
-            <td colspan="2" id="v_fam_name_2"></td>
-            <td colspan="2" id="v_fam_birth_2"></td>
-            <td id="v_fam_job_2"></td>
-            <td colspan="2" id="v_fam_note_2"></td>
-          </tr>
-          <tr>
-            <td id="v_fam_rel_3"></td>
-            <td colspan="2" id="v_fam_name_3"></td>
-            <td colspan="2" id="v_fam_birth_3"></td>
-            <td id="v_fam_job_3"></td>
-            <td colspan="2" id="v_fam_note_3"></td>
-          </tr>
-          <tr>
-            <td id="v_fam_rel_4"></td>
-            <td colspan="2" id="v_fam_name_4"></td>
-            <td colspan="2" id="v_fam_birth_4"></td>
-            <td id="v_fam_job_4"></td>
-            <td colspan="2" id="v_fam_note_4"></td>
-          </tr>
-          <tr>
-            <td id="v_fam_rel_5"></td>
-            <td colspan="2" id="v_fam_name_5"></td>
-            <td colspan="2" id="v_fam_birth_5"></td>
-            <td id="v_fam_job_5"></td>
-            <td colspan="2" id="v_fam_note_5"></td>
-          </tr>
-
-          <!-- 항운 경력 (헤더 1행 + 4행 = rowspan 5) -->
-          <tr>
-            <td rowspan="5" class="bg-label">항<br><br>운</td>
-            <td colspan="2" class="bg-label">기 간</td>
-            <td colspan="3" class="bg-label">소속 / 부서</td>
-            <td class="bg-label">직 책</td>
-            <td colspan="2" class="bg-label">비 고</td>
-          </tr>
-          <tr>
-            <td colspan="2" id="v_hang_period_0"></td>
-            <td colspan="3" id="v_hang_dept_0"></td>
-            <td id="v_hang_role_0"></td>
-            <td colspan="2" id="v_hang_note_0"></td>
-          </tr>
-          <tr>
-            <td colspan="2" id="v_hang_period_1"></td>
-            <td colspan="3" id="v_hang_dept_1"></td>
-            <td id="v_hang_role_1"></td>
-            <td colspan="2" id="v_hang_note_1"></td>
-          </tr>
-          <tr>
-            <td colspan="2" id="v_hang_period_2"></td>
-            <td colspan="3" id="v_hang_dept_2"></td>
-            <td id="v_hang_role_2"></td>
-            <td colspan="2" id="v_hang_note_2"></td>
-          </tr>
-          <tr>
-            <td colspan="2" id="v_hang_period_3"></td>
-            <td colspan="3" id="v_hang_dept_3"></td>
-            <td id="v_hang_role_3"></td>
-            <td colspan="2" id="v_hang_note_3"></td>
-          </tr>
-
-          <tr>
-            <td rowspan="4" class="bg-label">학<br><br>력</td>
-            <td colspan="5" class="text-left">· <span id="v_edu_0"></span></td>
-            <td colspan="3" class="bg-label">추 천 인 (성명 / 관계 / 연락처)</td>
-          </tr>
-          <tr>
-            <td colspan="5" class="text-left">· <span id="v_edu_1"></span></td>
-            <td colspan="3" id="v_rec_0"></td>
-          </tr>
-          <tr>
-            <td colspan="5" class="text-left">· <span id="v_edu_2"></span></td>
-            <td colspan="3" id="v_rec_1"></td>
-          </tr>
-          <tr>
-            <td colspan="5" class="text-left">· <span id="v_edu_3"></span></td>
-            <td colspan="3" id="v_rec_2"></td>
-          </tr>
-
-          <!-- 기타 (5줄 = rowspan 5) -->
-          <tr>
-            <td rowspan="5" class="bg-label">기<br><br>타</td>
-            <td colspan="8" class="text-left" id="v_etc_0"></td>
-          </tr>
-          <tr>
-            <td colspan="8" class="text-left" id="v_etc_1"></td>
-          </tr>
-          <tr>
-            <td colspan="8" class="text-left" id="v_etc_2"></td>
-          </tr>
-          <tr>
-            <td colspan="8" class="text-left" id="v_etc_3"></td>
-          </tr>
-          <tr>
-            <td colspan="8" class="text-left" id="v_etc_4"></td>
-          </tr>
-        </table>
       </div>
     </div>
   </div>
@@ -1108,8 +1114,40 @@
   let selectedEmployee = null;
   let unsubscribeDb = null;
 
-  // 사용자가 직접 펼친 연락소 키 저장 (기본값: 접힘)
   const expandedBranches = new Set();
+
+  function updateA4Scale() {
+    const wrapper = document.getElementById("a4PreviewContainer");
+    const scaleBox = document.getElementById("a4ScaleBox");
+    const docEl = document.getElementById("a4Document");
+    if (!wrapper || !scaleBox || !docEl || wrapper.classList.contains("hidden")) return;
+
+    const availWidth = wrapper.clientWidth - 16;
+    const baseWidth = docEl.offsetWidth || 794;
+    const scale = Math.min(1, availWidth / baseWidth);
+
+    scaleBox.style.transform = `scale(${scale})`;
+    const baseHeight = docEl.scrollHeight || 1122;
+    wrapper.style.height = `${Math.ceil(baseHeight * scale) + 16}px`;
+  }
+
+  window.addEventListener("resize", updateA4Scale);
+
+  function hideCardPreview() {
+    selectedEmployee = null;
+    document.getElementById("selectedEmpLabel").textContent = "없음";
+    document.getElementById("actionBar").classList.add("hidden");
+    document.getElementById("a4PreviewContainer").classList.add("hidden");
+  }
+
+  function showCardPreview(emp) {
+    selectedEmployee = emp;
+    document.getElementById("selectedEmpLabel").textContent = `${emp.nameKo} (${emp.chwijukNo || "번호미입력"})`;
+    fillA4Sheet(emp);
+    document.getElementById("actionBar").classList.remove("hidden");
+    document.getElementById("a4PreviewContainer").classList.remove("hidden");
+    requestAnimationFrame(updateA4Scale);
+  }
 
   function checkIsAdmin(user) {
     if (!user || !user.email) return false;
@@ -1171,6 +1209,7 @@
       inputSection.classList.add("hidden");
       document.getElementById("tabSearchBtn").classList.add("active");
       tabInputBtn.classList.remove("active");
+      hideCardPreview();
 
       if (!unsubscribeDb) {
         unsubscribeDb = onValue(employeesRef, (snapshot) => {
@@ -1182,14 +1221,13 @@
             });
           }
           filterEmployees();
-          if (allEmployees.length > 0) {
-            const target = selectedEmployee
-              ? (allEmployees.find(e => e.id === selectedEmployee.id) || allEmployees[allEmployees.length - 1])
-              : allEmployees[allEmployees.length - 1];
-            selectEmployee(target);
-          } else {
-            selectedEmployee = null;
-            document.getElementById("selectedEmpLabel").textContent = "없음";
+          if (selectedEmployee) {
+            const updated = allEmployees.find(e => e.id === selectedEmployee.id);
+            if (updated) {
+              showCardPreview(updated);
+            } else {
+              hideCardPreview();
+            }
           }
         }, (err) => {
           console.error(err);
@@ -1202,7 +1240,7 @@
         unsubscribeDb = null;
       }
       allEmployees = [];
-      selectedEmployee = null;
+      hideCardPreview();
       userBadge.textContent = "로그아웃 상태";
       loginBtn.classList.remove("hidden");
       logoutBtn.classList.add("hidden");
@@ -1342,8 +1380,10 @@
       }
 
       resetForm();
-      fillA4Sheet(selectedEmployee);
       switchTab("search");
+      if (selectedEmployee) {
+        showCardPreview(selectedEmployee);
+      }
     } catch (err) {
       console.error(err);
       alert("저장 중 오류가 발생했습니다: " + err.message);
@@ -1453,7 +1493,7 @@
     try {
       await remove(ref(db, `employees/${selectedEmployee.id}`));
       alert("삭제되었습니다.");
-      selectedEmployee = null;
+      hideCardPreview();
     } catch (err) {
       console.error(err);
       alert("삭제 중 오류가 발생했습니다: " + err.message);
@@ -1571,7 +1611,6 @@
 
     sortedBranches.forEach(branchLabel => {
       const members = branchMap.get(branchLabel);
-      // 검색 중일 때는 펼쳐서 보여주고, 기본 상태에서는 expandedBranches에 있는 것만 펼침
       const isExpanded = isSearching || expandedBranches.has(branchLabel);
 
       const groupEl = document.createElement("div");
@@ -1606,7 +1645,7 @@
         chip.className = "result-chip" + (selectedEmployee && selectedEmployee.id === emp.id ? " selected" : "");
         chip.textContent = `${emp.nameKo} (${emp.chwijukNo || "번호미입력"})`;
         chip.onclick = () => {
-          selectEmployee(emp);
+          showCardPreview(emp);
           filterEmployees();
         };
         bodyEl.appendChild(chip);
@@ -1616,12 +1655,6 @@
       groupEl.appendChild(bodyEl);
       container.appendChild(groupEl);
     });
-  }
-
-  function selectEmployee(emp) {
-    selectedEmployee = emp;
-    document.getElementById("selectedEmpLabel").textContent = `${emp.nameKo} (${emp.chwijukNo || "번호미입력"})`;
-    fillA4Sheet(emp);
   }
 
   window.fillA4Sheet = function(emp) {
@@ -1713,6 +1746,7 @@
       inputSec.classList.add("hidden");
       searchBtn.classList.add("active");
       inputBtn.classList.remove("active");
+      requestAnimationFrame(updateA4Scale);
     } else {
       searchSec.classList.add("hidden");
       inputSec.classList.remove("hidden");
