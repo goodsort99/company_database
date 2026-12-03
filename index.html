@@ -189,7 +189,7 @@
       flex-wrap: wrap;
       align-items: center;
     }
-    .btn-primary, .btn-secondary, .btn-print, .btn-edit, .btn-delete, .btn-toggle-all {
+    .btn-primary, .btn-secondary, .btn-print, .btn-edit, .btn-delete, .btn-toggle-all, .btn-back {
       border: none;
       padding: 10px 18px;
       border-radius: 6px;
@@ -199,6 +199,8 @@
       min-height: 42px;
       line-height: 1.25;
     }
+    .btn-back { background-color: #1e293b; color: white; }
+    .btn-back:hover { background-color: #0f172a; }
     .btn-primary { background-color: #1d4ed8; color: white; }
     .btn-primary:hover { background-color: #1e40af; }
     .btn-secondary { background-color: #6b7280; color: white; }
@@ -250,7 +252,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
     .branch-group {
       border: 1px solid #cbd5e1;
@@ -327,20 +329,21 @@
       border-color: #1e3a8a;
     }
 
-    .action-bar {
+    /* 취적카드 전용 화면 스타일 */
+    .viewer-top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 16px;
-      padding: 12px;
+      margin-bottom: 14px;
+      padding: 12px 14px;
       background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
     }
     .current-target {
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: bold;
       color: #1e293b;
       line-height: 1.4;
@@ -466,7 +469,7 @@
       }
 
       .container {
-        margin: 14px auto;
+        margin: 12px auto;
         padding: 0 10px;
       }
       .card {
@@ -495,17 +498,17 @@
       .search-bar .btn-primary {
         width: 100%;
       }
-      .action-bar {
+      .viewer-top-bar {
         flex-direction: column;
         align-items: stretch;
         padding: 10px;
       }
-      .action-bar .btn-row {
+      .viewer-top-bar .btn-row {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
       }
-      .action-bar .btn-row button {
+      .viewer-top-bar .btn-row button {
         width: 100%;
         padding: 9px 10px;
         font-size: 12.5px;
@@ -552,7 +555,7 @@
   <div class="header-right">
     <span id="userBadge" class="user-badge">로그아웃 상태</span>
     <div id="authNavBtns" class="nav-btns hidden">
-      <button id="tabSearchBtn" class="active" onclick="switchTab('search')">🔍 사원 검색 및 A4 출력</button>
+      <button id="tabSearchBtn" class="active" onclick="openDirectoryView(true)">🔍 사원 검색 및 A4 출력</button>
       <button id="tabInputBtn" class="hidden" onclick="prepareNewInput()">📝 신규 인적사항 등록</button>
     </div>
     <button id="loginBtn" class="auth-btn" onclick="loginWithGoogle()">Google 로그인</button>
@@ -569,40 +572,43 @@
     <button class="btn-primary" onclick="loginWithGoogle()">Google 계정으로 로그인</button>
   </div>
 
+  <!-- 1. 사원 검색 및 연락소 목록 화면 -->
   <div id="searchSection" class="card hidden">
-    <div class="no-print">
-      <h2>사원 검색 (연락소별 · 이름 조회)</h2>
-      <div class="search-bar">
-        <input type="text" id="searchInput" placeholder="검색할 사원의 한글 성명 또는 연락소를 입력하세요 (예: 홍길동, 제1)" onkeyup="filterEmployees()" />
-        <button class="btn-primary" onclick="filterEmployees()">검색</button>
-      </div>
+    <h2>사원 검색 (연락소별 · 이름 조회)</h2>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="검색할 사원의 한글 성명 또는 연락소를 입력하세요 (예: 홍길동, 제1)" onkeyup="filterEmployees()" />
+      <button class="btn-primary" onclick="filterEmployees()">검색</button>
+    </div>
 
-      <div class="group-toolbar">
-        <span class="group-hint">기본 상태는 접혀 있습니다. 연락소 막대를 클릭해 사원을 선택하세요.</span>
-        <div class="btn-row" style="gap:6px;">
-          <button type="button" class="btn-toggle-all" onclick="setAllBranchesCollapsed(false)">▼ 전체 펼치기</button>
-          <button type="button" class="btn-toggle-all" onclick="setAllBranchesCollapsed(true)">▲ 전체 접기</button>
-        </div>
-      </div>
-
-      <div id="searchResults" class="branch-groups">
-        <span style="color:#666; font-size:13px;">등록된 사원이 없거나 검색 결과가 없습니다.</span>
-      </div>
-
-      <div id="actionBar" class="action-bar hidden">
-        <div class="current-target">
-          선택된 사원: <span id="selectedEmpLabel">없음</span>
-        </div>
-        <div class="btn-row">
-          <button class="btn-print" onclick="window.print()">🖨️ A4 인쇄 / PDF 저장</button>
-          <button class="btn-print" onclick="downloadHtmlSnapshot()">💾 양식 HTML 저장</button>
-          <button id="editBtn" class="btn-edit hidden" onclick="startEditSelected()">✏️ 수정</button>
-          <button id="deleteBtn" class="btn-delete hidden" onclick="deleteSelected()">🗑️ 삭제</button>
-        </div>
+    <div class="group-toolbar">
+      <span class="group-hint">기본 상태는 접혀 있습니다. 연락소 막대를 클릭해 사원을 선택하세요.</span>
+      <div class="btn-row" style="gap:6px;">
+        <button type="button" class="btn-toggle-all" onclick="setAllBranchesCollapsed(false)">▼ 전체 펼치기</button>
+        <button type="button" class="btn-toggle-all" onclick="setAllBranchesCollapsed(true)">▲ 전체 접기</button>
       </div>
     </div>
 
-    <div id="a4PreviewContainer" class="a4-wrapper hidden">
+    <div id="searchResults" class="branch-groups">
+      <span style="color:#666; font-size:13px;">등록된 사원이 없거나 검색 결과가 없습니다.</span>
+    </div>
+  </div>
+
+  <!-- 2. 선택 사원 취적카드 전용 화면 (위키 문서 이동처럼 전환) -->
+  <div id="cardViewerSection" class="card hidden">
+    <div class="viewer-top-bar no-print">
+      <button type="button" class="btn-back" onclick="openDirectoryView(true)">← 사원 목록으로 돌아가기</button>
+      <div class="current-target">
+        대상 사원: <span id="selectedEmpLabel">없음</span>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn-print" onclick="window.print()">🖨️ A4 인쇄 / PDF 저장</button>
+        <button type="button" class="btn-print" onclick="downloadHtmlSnapshot()">💾 양식 HTML 저장</button>
+        <button type="button" id="editBtn" class="btn-edit hidden" onclick="startEditSelected()">✏️ 수정</button>
+        <button type="button" id="deleteBtn" class="btn-delete hidden" onclick="deleteSelected()">🗑️ 삭제</button>
+      </div>
+    </div>
+
+    <div id="a4PreviewContainer" class="a4-wrapper">
       <div id="a4ScaleBox" class="a4-scale-box">
         <div class="a4-page" id="a4Document">
           <div class="doc-top">
@@ -807,6 +813,7 @@
     </div>
   </div>
 
+  <!-- 3. 신규 등록 / 수정 화면 -->
   <div id="inputSection" class="card hidden">
     <h2 id="formTitle">근로자취적카드 신규 등록</h2>
     <form id="employeeForm" onsubmit="saveEmployee(event)">
@@ -1061,7 +1068,7 @@
 
       <div class="btn-row">
         <button type="submit" class="btn-primary" id="submitBtn">💾 데이터베이스에 저장하기</button>
-        <button type="button" class="btn-secondary" onclick="switchTab('search')">취소</button>
+        <button type="button" class="btn-secondary" onclick="openDirectoryView(true)">취소</button>
       </div>
     </form>
   </div>
@@ -1113,6 +1120,7 @@
   let allEmployees = [];
   let selectedEmployee = null;
   let unsubscribeDb = null;
+  let currentView = "directory"; // "directory" | "viewer" | "input"
 
   const expandedBranches = new Set();
 
@@ -1120,7 +1128,7 @@
     const wrapper = document.getElementById("a4PreviewContainer");
     const scaleBox = document.getElementById("a4ScaleBox");
     const docEl = document.getElementById("a4Document");
-    if (!wrapper || !scaleBox || !docEl || wrapper.classList.contains("hidden")) return;
+    if (!wrapper || !scaleBox || !docEl || currentView !== "viewer") return;
 
     const availWidth = wrapper.clientWidth - 16;
     const baseWidth = docEl.offsetWidth || 794;
@@ -1133,21 +1141,82 @@
 
   window.addEventListener("resize", updateA4Scale);
 
-  function hideCardPreview() {
-    selectedEmployee = null;
-    document.getElementById("selectedEmpLabel").textContent = "없음";
-    document.getElementById("actionBar").classList.add("hidden");
-    document.getElementById("a4PreviewContainer").classList.add("hidden");
+  function renderActiveView() {
+    const searchSec = document.getElementById("searchSection");
+    const viewerSec = document.getElementById("cardViewerSection");
+    const inputSec = document.getElementById("inputSection");
+    const searchBtn = document.getElementById("tabSearchBtn");
+    const inputBtn = document.getElementById("tabInputBtn");
+
+    if (!currentUser) {
+      searchSec.classList.add("hidden");
+      viewerSec.classList.add("hidden");
+      inputSec.classList.add("hidden");
+      return;
+    }
+
+    searchSec.classList.add("hidden");
+    viewerSec.classList.add("hidden");
+    inputSec.classList.add("hidden");
+    searchBtn.classList.remove("active");
+    inputBtn.classList.remove("active");
+
+    if (currentView === "viewer" && selectedEmployee) {
+      viewerSec.classList.remove("hidden");
+      searchBtn.classList.add("active");
+      fillA4Sheet(selectedEmployee);
+      document.getElementById("selectedEmpLabel").textContent =
+        `${selectedEmployee.nameKo} (${selectedEmployee.chwijukNo || "번호미입력"})`;
+      requestAnimationFrame(updateA4Scale);
+    } else if (currentView === "input" && isAdmin) {
+      inputSec.classList.remove("hidden");
+      inputBtn.classList.add("active");
+    } else {
+      currentView = "directory";
+      searchSec.classList.remove("hidden");
+      searchBtn.classList.add("active");
+    }
   }
 
-  function showCardPreview(emp) {
+  window.openDirectoryView = function(pushHistory = false) {
+    if (!currentUser) return;
+    currentView = "directory";
+    if (pushHistory && window.history.state && window.history.state.view === "viewer") {
+      try {
+        window.history.replaceState({ view: "directory" }, "", "#directory");
+      } catch (_) {}
+    }
+    renderActiveView();
+    filterEmployees();
+  };
+
+  window.redirectToEmployeeCard = function(emp) {
+    if (!currentUser || !emp) return;
     selectedEmployee = emp;
-    document.getElementById("selectedEmpLabel").textContent = `${emp.nameKo} (${emp.chwijukNo || "번호미입력"})`;
-    fillA4Sheet(emp);
-    document.getElementById("actionBar").classList.remove("hidden");
-    document.getElementById("a4PreviewContainer").classList.remove("hidden");
-    requestAnimationFrame(updateA4Scale);
-  }
+    currentView = "viewer";
+    try {
+      window.history.pushState({ view: "viewer", empId: emp.id }, "", `#card-${encodeURIComponent(emp.id)}`);
+    } catch (_) {}
+    renderActiveView();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  window.addEventListener("popstate", (event) => {
+    if (!currentUser) return;
+    const state = event.state;
+    if (state && state.view === "viewer" && state.empId) {
+      const found = allEmployees.find(e => e.id === state.empId);
+      if (found) {
+        selectedEmployee = found;
+        currentView = "viewer";
+        renderActiveView();
+        return;
+      }
+    }
+    currentView = "directory";
+    renderActiveView();
+    filterEmployees();
+  });
 
   function checkIsAdmin(user) {
     if (!user || !user.email) return false;
@@ -1181,8 +1250,6 @@
     const logoutBtn = document.getElementById("logoutBtn");
     const authNavBtns = document.getElementById("authNavBtns");
     const loginGate = document.getElementById("loginGate");
-    const searchSection = document.getElementById("searchSection");
-    const inputSection = document.getElementById("inputSection");
     const tabInputBtn = document.getElementById("tabInputBtn");
     const editBtn = document.getElementById("editBtn");
     const deleteBtn = document.getElementById("deleteBtn");
@@ -1205,11 +1272,9 @@
         deleteBtn.classList.add("hidden");
       }
 
-      searchSection.classList.remove("hidden");
-      inputSection.classList.add("hidden");
-      document.getElementById("tabSearchBtn").classList.add("active");
-      tabInputBtn.classList.remove("active");
-      hideCardPreview();
+      selectedEmployee = null;
+      currentView = "directory";
+      renderActiveView();
 
       if (!unsubscribeDb) {
         unsubscribeDb = onValue(employeesRef, (snapshot) => {
@@ -1221,12 +1286,15 @@
             });
           }
           filterEmployees();
-          if (selectedEmployee) {
+
+          if (currentView === "viewer" && selectedEmployee) {
             const updated = allEmployees.find(e => e.id === selectedEmployee.id);
             if (updated) {
-              showCardPreview(updated);
+              selectedEmployee = updated;
+              renderActiveView();
             } else {
-              hideCardPreview();
+              selectedEmployee = null;
+              openDirectoryView(false);
             }
           }
         }, (err) => {
@@ -1240,14 +1308,14 @@
         unsubscribeDb = null;
       }
       allEmployees = [];
-      hideCardPreview();
+      selectedEmployee = null;
+      currentView = "directory";
       userBadge.textContent = "로그아웃 상태";
       loginBtn.classList.remove("hidden");
       logoutBtn.classList.add("hidden");
       authNavBtns.classList.add("hidden");
       loginGate.classList.remove("hidden");
-      searchSection.classList.add("hidden");
-      inputSection.classList.add("hidden");
+      renderActiveView();
     }
   });
 
@@ -1380,10 +1448,8 @@
       }
 
       resetForm();
-      switchTab("search");
-      if (selectedEmployee) {
-        showCardPreview(selectedEmployee);
-      }
+      currentView = "viewer";
+      renderActiveView();
     } catch (err) {
       console.error(err);
       alert("저장 중 오류가 발생했습니다: " + err.message);
@@ -1407,7 +1473,8 @@
       return;
     }
     resetForm();
-    switchTab("input");
+    currentView = "input";
+    renderActiveView();
   };
 
   window.startEditSelected = function() {
@@ -1474,7 +1541,8 @@
       document.getElementById(`f_etc_${i}`).value = (emp.etc && emp.etc[i]) || "";
     }
 
-    switchTab("input");
+    currentView = "input";
+    renderActiveView();
   };
 
   window.deleteSelected = async function() {
@@ -1493,7 +1561,8 @@
     try {
       await remove(ref(db, `employees/${selectedEmployee.id}`));
       alert("삭제되었습니다.");
-      hideCardPreview();
+      selectedEmployee = null;
+      openDirectoryView(true);
     } catch (err) {
       console.error(err);
       alert("삭제 중 오류가 발생했습니다: " + err.message);
@@ -1645,8 +1714,7 @@
         chip.className = "result-chip" + (selectedEmployee && selectedEmployee.id === emp.id ? " selected" : "");
         chip.textContent = `${emp.nameKo} (${emp.chwijukNo || "번호미입력"})`;
         chip.onclick = () => {
-          showCardPreview(emp);
-          filterEmployees();
+          redirectToEmployeeCard(emp);
         };
         bodyEl.appendChild(chip);
       });
@@ -1726,32 +1794,6 @@
     }
     for (let i = 0; i < 5; i++) {
       document.getElementById(`v_etc_${i}`).textContent = (emp.etc && emp.etc[i]) || "";
-    }
-  };
-
-  window.switchTab = function(tab) {
-    if (!currentUser) return;
-    if (tab === "input" && !isAdmin) {
-      alert("관리자 계정만 접근할 수 있습니다.");
-      return;
-    }
-
-    const searchSec = document.getElementById("searchSection");
-    const inputSec = document.getElementById("inputSection");
-    const searchBtn = document.getElementById("tabSearchBtn");
-    const inputBtn = document.getElementById("tabInputBtn");
-
-    if (tab === "search") {
-      searchSec.classList.remove("hidden");
-      inputSec.classList.add("hidden");
-      searchBtn.classList.add("active");
-      inputBtn.classList.remove("active");
-      requestAnimationFrame(updateA4Scale);
-    } else {
-      searchSec.classList.add("hidden");
-      inputSec.classList.remove("hidden");
-      searchBtn.classList.remove("active");
-      inputBtn.classList.add("active");
     }
   };
 </script>
