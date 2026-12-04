@@ -1,16 +1,20 @@
 {
-  "background_color": "#ffffff",
-  "dir": "ltr",
+  "name": "근로자취적카드 관리 시스템",
+  "short_name": "취적카드",
+  "description": "울산항운노동조합 근로자취적카드 조회 및 관리 시스템",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "name": "울산항운 조직부",
-  "orientation": "any",
-  "scope": "/",
-  "short_name": "goodsort99.github",
-  "start_url": "https://goodsort99.github.io/company_database/#directory",
-  "theme_color": "#ffffff",
-  "id": "UlsanPortTransport",
+  "orientation": "portrait",
   "lang": "ko",
-  "categories": [
-    "business"
+  "background_color": "#ffffff",
+  "theme_color": "#1e3a8a",
+  "icons": [
+    {
+      "src": "./launchericon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }
