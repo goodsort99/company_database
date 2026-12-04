@@ -1,0 +1,16 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "울산항운 조직부",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "goodsort99.github",
+  "start_url": "https://goodsort99.github.io/company_database/#directory",
+  "theme_color": "#ffffff",
+  "id": "UlsanPortTransport",
+  "lang": "ko",
+  "categories": [
+    "business"
+  ]
+}
