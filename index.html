@@ -191,7 +191,7 @@
       flex-wrap: wrap;
       align-items: center;
     }
-    .btn-primary, .btn-secondary, .btn-print, .btn-edit, .btn-delete, .btn-toggle-all, .btn-back {
+    .btn-primary, .btn-secondary, .btn-print, .btn-edit, .btn-delete, .btn-toggle-all, .btn-back, .btn-sub-back {
       border: none;
       padding: 10px 18px;
       border-radius: 6px;
@@ -203,6 +203,8 @@
     }
     .btn-back { background-color: #1e293b; color: white; }
     .btn-back:hover { background-color: #0f172a; }
+    .btn-sub-back { background-color: #475569; color: white; }
+    .btn-sub-back:hover { background-color: #334155; }
     .btn-primary { background-color: #1d4ed8; color: white; }
     .btn-primary:hover { background-color: #1e40af; }
     .btn-secondary { background-color: #6b7280; color: white; }
@@ -331,6 +333,67 @@
       border-color: #1e3a8a;
     }
 
+    /* 1단계: 사원 증명사진 단독 미리보기 화면 */
+    .photo-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      text-align: center;
+    }
+    .photo-card-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 18px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.1);
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      max-width: 100%;
+    }
+    .photo-card-btn:hover, .photo-card-btn:focus {
+      transform: translateY(-2px);
+      border-color: #2563eb;
+      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.18);
+      outline: none;
+    }
+    .photo-stage-frame {
+      width: 240px;
+      height: 304px;
+      border: 1.5px solid #1e293b;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+      font-size: 16px;
+      font-weight: bold;
+    }
+    .photo-stage-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-stage-caption {
+      margin-top: 14px;
+      font-size: 17px;
+      font-weight: bold;
+      color: #1e3a8a;
+    }
+    .photo-stage-hint {
+      margin-top: 6px;
+      font-size: 13px;
+      color: #475569;
+    }
+
+    /* 2단계: 취적카드 전용 화면 스타일 */
     .viewer-top-bar {
       display: flex;
       justify-content: space-between;
@@ -342,6 +405,11 @@
       background: #f8fafc;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
+    }
+    .viewer-nav-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .current-target {
       font-size: 14.5px;
@@ -504,6 +572,16 @@
         align-items: stretch;
         padding: 10px;
       }
+      .viewer-nav-group {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .viewer-nav-group button {
+        width: 100%;
+        padding: 9px 10px;
+        font-size: 12.5px;
+      }
       .viewer-top-bar .btn-row {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -513,6 +591,10 @@
         width: 100%;
         padding: 9px 10px;
         font-size: 12.5px;
+      }
+      .photo-stage-frame {
+        width: 210px;
+        height: 266px;
       }
       .result-chip {
         font-size: 13px;
@@ -573,6 +655,7 @@
     <button class="btn-primary" onclick="loginWithGoogle()">Google 계정으로 로그인</button>
   </div>
 
+  <!-- 1. 사원 검색 및 연락소 목록 화면 -->
   <div id="searchSection" class="card hidden">
     <h2>사원 검색 (연락소별 · 이름 조회)</h2>
     <div class="search-bar">
@@ -593,9 +676,31 @@
     </div>
   </div>
 
-  <div id="cardViewerSection" class="card hidden">
+  <!-- 2. 선택 사원 사진 전용 화면 (사진 클릭 시 취적카드로 이동) -->
+  <div id="photoPreviewSection" class="card hidden">
     <div class="viewer-top-bar no-print">
       <button type="button" class="btn-back" onclick="openDirectoryView(true)">← 사원 목록으로 돌아가기</button>
+      <div class="current-target">
+        선택 사원: <span id="photoEmpLabel">없음</span>
+      </div>
+    </div>
+
+    <div class="photo-stage">
+      <button type="button" class="photo-card-btn" onclick="openSelectedEmployeeCard()" title="클릭하면 근로자취적카드가 열립니다">
+        <div class="photo-stage-frame" id="stagePhotoBox">사진 없음</div>
+        <div class="photo-stage-caption" id="stagePhotoName">성명</div>
+        <div class="photo-stage-hint">👆 사진을 클릭하면 근로자취적카드 전체 서식이 열립니다</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- 3. 선택 사원 취적카드 전용 화면 -->
+  <div id="cardViewerSection" class="card hidden">
+    <div class="viewer-top-bar no-print">
+      <div class="viewer-nav-group">
+        <button type="button" class="btn-sub-back" onclick="backToPhotoPreview()">← 사진으로 돌아가기</button>
+        <button type="button" class="btn-back" onclick="openDirectoryView(true)">← 사원 목록</button>
+      </div>
       <div class="current-target">
         대상 사원: <span id="selectedEmpLabel">없음</span>
       </div>
@@ -812,6 +917,7 @@
     </div>
   </div>
 
+  <!-- 4. 신규 등록 / 수정 화면 -->
   <div id="inputSection" class="card hidden">
     <h2 id="formTitle">근로자취적카드 신규 등록</h2>
     <form id="employeeForm" onsubmit="saveEmployee(event)">
@@ -1118,7 +1224,7 @@
   let allEmployees = [];
   let selectedEmployee = null;
   let unsubscribeDb = null;
-  let currentView = "directory";
+  let currentView = "directory"; // "directory" | "photo" | "viewer" | "input"
 
   const expandedBranches = new Set();
 
@@ -1139,8 +1245,22 @@
 
   window.addEventListener("resize", updateA4Scale);
 
+  function fillPhotoStage(emp) {
+    const labelText = `${emp.nameKo} (${emp.chwijukNo || "번호미입력"})`;
+    document.getElementById("photoEmpLabel").textContent = labelText;
+    document.getElementById("stagePhotoName").textContent = labelText;
+
+    const stageBox = document.getElementById("stagePhotoBox");
+    if (emp.photo) {
+      stageBox.innerHTML = `<img src="${emp.photo}" alt="${emp.nameKo} 증명사진" />`;
+    } else {
+      stageBox.textContent = "등록된 사진 없음";
+    }
+  }
+
   function renderActiveView() {
     const searchSec = document.getElementById("searchSection");
+    const photoSec = document.getElementById("photoPreviewSection");
     const viewerSec = document.getElementById("cardViewerSection");
     const inputSec = document.getElementById("inputSection");
     const searchBtn = document.getElementById("tabSearchBtn");
@@ -1148,18 +1268,24 @@
 
     if (!currentUser) {
       searchSec.classList.add("hidden");
+      photoSec.classList.add("hidden");
       viewerSec.classList.add("hidden");
       inputSec.classList.add("hidden");
       return;
     }
 
     searchSec.classList.add("hidden");
+    photoSec.classList.add("hidden");
     viewerSec.classList.add("hidden");
     inputSec.classList.add("hidden");
     searchBtn.classList.remove("active");
     inputBtn.classList.remove("active");
 
-    if (currentView === "viewer" && selectedEmployee) {
+    if (currentView === "photo" && selectedEmployee) {
+      photoSec.classList.remove("hidden");
+      searchBtn.classList.add("active");
+      fillPhotoStage(selectedEmployee);
+    } else if (currentView === "viewer" && selectedEmployee) {
       viewerSec.classList.remove("hidden");
       searchBtn.classList.add("active");
       fillA4Sheet(selectedEmployee);
@@ -1179,7 +1305,7 @@
   window.openDirectoryView = function(pushHistory = false) {
     if (!currentUser) return;
     currentView = "directory";
-    if (pushHistory && window.history.state && window.history.state.view === "viewer") {
+    if (pushHistory && window.history.state && (window.history.state.view === "viewer" || window.history.state.view === "photo")) {
       try {
         window.history.replaceState({ view: "directory" }, "", "#directory");
       } catch (_) {}
@@ -1188,12 +1314,35 @@
     filterEmployees();
   };
 
-  window.redirectToEmployeeCard = function(emp) {
+  window.openEmployeePhotoStage = function(emp) {
     if (!currentUser || !emp) return;
     selectedEmployee = emp;
+    currentView = "photo";
+    try {
+      window.history.pushState({ view: "photo", empId: emp.id }, "", `#photo-${encodeURIComponent(emp.id)}`);
+    } catch (_) {}
+    renderActiveView();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  window.openSelectedEmployeeCard = function() {
+    if (!currentUser || !selectedEmployee) return;
     currentView = "viewer";
     try {
-      window.history.pushState({ view: "viewer", empId: emp.id }, "", `#card-${encodeURIComponent(emp.id)}`);
+      window.history.pushState({ view: "viewer", empId: selectedEmployee.id }, "", `#card-${encodeURIComponent(selectedEmployee.id)}`);
+    } catch (_) {}
+    renderActiveView();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  window.backToPhotoPreview = function() {
+    if (!currentUser || !selectedEmployee) {
+      openDirectoryView(true);
+      return;
+    }
+    currentView = "photo";
+    try {
+      window.history.replaceState({ view: "photo", empId: selectedEmployee.id }, "", `#photo-${encodeURIComponent(selectedEmployee.id)}`);
     } catch (_) {}
     renderActiveView();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1202,13 +1351,20 @@
   window.addEventListener("popstate", (event) => {
     if (!currentUser) return;
     const state = event.state;
-    if (state && state.view === "viewer" && state.empId) {
+    if (state && state.empId) {
       const found = allEmployees.find(e => e.id === state.empId);
       if (found) {
         selectedEmployee = found;
-        currentView = "viewer";
-        renderActiveView();
-        return;
+        if (state.view === "viewer") {
+          currentView = "viewer";
+          renderActiveView();
+          return;
+        }
+        if (state.view === "photo") {
+          currentView = "photo";
+          renderActiveView();
+          return;
+        }
       }
     }
     currentView = "directory";
@@ -1285,7 +1441,7 @@
           }
           filterEmployees();
 
-          if (currentView === "viewer" && selectedEmployee) {
+          if ((currentView === "viewer" || currentView === "photo") && selectedEmployee) {
             const updated = allEmployees.find(e => e.id === selectedEmployee.id);
             if (updated) {
               selectedEmployee = updated;
@@ -1712,7 +1868,7 @@
         chip.className = "result-chip" + (selectedEmployee && selectedEmployee.id === emp.id ? " selected" : "");
         chip.textContent = `${emp.nameKo} (${emp.chwijukNo || "번호미입력"})`;
         chip.onclick = () => {
-          redirectToEmployeeCard(emp);
+          openEmployeePhotoStage(emp);
         };
         bodyEl.appendChild(chip);
       });
