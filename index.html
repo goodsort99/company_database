@@ -333,7 +333,6 @@
       border-color: #1e3a8a;
     }
 
-    /* 1단계: 사원 증명사진 단독 미리보기 화면 */
     .photo-stage {
       display: flex;
       flex-direction: column;
@@ -393,7 +392,6 @@
       color: #475569;
     }
 
-    /* 2단계: 취적카드 전용 화면 스타일 */
     .viewer-top-bar {
       display: flex;
       justify-content: space-between;
@@ -655,7 +653,6 @@
     <button class="btn-primary" onclick="loginWithGoogle()">Google 계정으로 로그인</button>
   </div>
 
-  <!-- 1. 사원 검색 및 연락소 목록 화면 -->
   <div id="searchSection" class="card hidden">
     <h2>사원 검색 (연락소별 · 이름 조회)</h2>
     <div class="search-bar">
@@ -676,7 +673,6 @@
     </div>
   </div>
 
-  <!-- 2. 선택 사원 사진 전용 화면 (사진 클릭 시 취적카드로 이동) -->
   <div id="photoPreviewSection" class="card hidden">
     <div class="viewer-top-bar no-print">
       <button type="button" class="btn-back" onclick="openDirectoryView(true)">← 사원 목록으로 돌아가기</button>
@@ -694,7 +690,6 @@
     </div>
   </div>
 
-  <!-- 3. 선택 사원 취적카드 전용 화면 -->
   <div id="cardViewerSection" class="card hidden">
     <div class="viewer-top-bar no-print">
       <div class="viewer-nav-group">
@@ -745,12 +740,13 @@
               <td class="bg-label">(한글)</td>
               <td colspan="3" id="v_nameKo" style="font-weight:bold; font-size:13px;"></td>
               <td rowspan="2" class="bg-label">주민등록<br>번호</td>
-              <td rowspan="2" colspan="2" id="v_rrn">[RRN Omitted]</td>
+              <td colspan="2" id="v_rrn">[RRN Omitted]</td>
               <td id="v_genderM">남( &nbsp;&nbsp; )</td>
             </tr>
             <tr>
               <td class="bg-label">(한자)</td>
               <td colspan="3" id="v_nameHanja"></td>
+              <td colspan="2" id="v_phone"></td>
               <td id="v_genderF">여( &nbsp;&nbsp; )</td>
             </tr>
 
@@ -917,7 +913,6 @@
     </div>
   </div>
 
-  <!-- 4. 신규 등록 / 수정 화면 -->
   <div id="inputSection" class="card hidden">
     <h2 id="formTitle">근로자취적카드 신규 등록</h2>
     <form id="employeeForm" onsubmit="saveEmployee(event)">
@@ -957,6 +952,10 @@
         <div class="form-group">
           <label>주민등록번호 *</label>
           <input type="text" id="f_rrn" required placeholder="[RRN Omitted]" />
+        </div>
+        <div class="form-group">
+          <label>전화번호</label>
+          <input type="text" id="f_phone" placeholder="예: 010-1234-5678" />
         </div>
         <div class="form-group">
           <label>성별</label>
@@ -1224,9 +1223,17 @@
   let allEmployees = [];
   let selectedEmployee = null;
   let unsubscribeDb = null;
-  let currentView = "directory"; // "directory" | "photo" | "viewer" | "input"
+  let currentView = "directory";
 
   const expandedBranches = new Set();
+
+  function getBanLabel(banVal) {
+    const clean = (banVal || "").toString().trim();
+    if (!clean || clean === "0" || clean === "미입력") {
+      return "반미입력";
+    }
+    return clean.endsWith("반") ? clean : `${clean}반`;
+  }
 
   function updateA4Scale() {
     const wrapper = document.getElementById("a4PreviewContainer");
@@ -1246,7 +1253,7 @@
   window.addEventListener("resize", updateA4Scale);
 
   function fillPhotoStage(emp) {
-    const labelText = `${emp.nameKo} (${emp.chwijukNo || "번호미입력"})`;
+    const labelText = `${emp.nameKo} (${getBanLabel(emp.ban)})`;
     document.getElementById("photoEmpLabel").textContent = labelText;
     document.getElementById("stagePhotoName").textContent = labelText;
 
@@ -1290,7 +1297,7 @@
       searchBtn.classList.add("active");
       fillA4Sheet(selectedEmployee);
       document.getElementById("selectedEmpLabel").textContent =
-        `${selectedEmployee.nameKo} (${selectedEmployee.chwijukNo || "번호미입력"})`;
+        `${selectedEmployee.nameKo} (${getBanLabel(selectedEmployee.ban)})`;
       requestAnimationFrame(updateA4Scale);
     } else if (currentView === "input" && isAdmin) {
       inputSec.classList.remove("hidden");
@@ -1546,6 +1553,7 @@
       nameKo: document.getElementById("f_nameKo").value.trim(),
       nameHanja: document.getElementById("f_nameHanja").value,
       rrn: document.getElementById("f_rrn").value,
+      phone: document.getElementById("f_phone").value,
       gender: document.getElementById("f_gender").value,
       address: document.getElementById("f_address").value,
       unionName: document.getElementById("f_unionName").value,
@@ -1653,6 +1661,7 @@
     document.getElementById("f_nameKo").value = emp.nameKo || "";
     document.getElementById("f_nameHanja").value = emp.nameHanja || "";
     document.getElementById("f_rrn").value = emp.rrn || "";
+    document.getElementById("f_phone").value = emp.phone || "";
     document.getElementById("f_gender").value = emp.gender || "남";
     document.getElementById("f_address").value = emp.address || "";
     document.getElementById("f_unionName").value = emp.unionName || "울산항운노동조합";
@@ -1776,8 +1785,9 @@
       const nameMatch = emp.nameKo && emp.nameKo.toLowerCase().includes(keyword);
       const branchLabel = getBranchLabel(emp.branch).toLowerCase();
       const branchRaw = (emp.branch || "").toLowerCase();
+      const banLabel = getBanLabel(emp.ban).toLowerCase();
       const chwijukMatch = (emp.chwijukNo || "").toLowerCase().includes(keyword);
-      return nameMatch || branchLabel.includes(keyword) || branchRaw.includes(keyword) || chwijukMatch;
+      return nameMatch || branchLabel.includes(keyword) || branchRaw.includes(keyword) || banLabel.includes(keyword) || chwijukMatch;
     });
     renderBranchGroups(filtered, true);
   };
@@ -1866,7 +1876,7 @@
         const chip = document.createElement("button");
         chip.type = "button";
         chip.className = "result-chip" + (selectedEmployee && selectedEmployee.id === emp.id ? " selected" : "");
-        chip.textContent = `${emp.nameKo} (${emp.chwijukNo || "번호미입력"})`;
+        chip.textContent = `${emp.nameKo} (${getBanLabel(emp.ban)})`;
         chip.onclick = () => {
           openEmployeePhotoStage(emp);
         };
@@ -1894,6 +1904,7 @@
     document.getElementById("v_nameKo").textContent = emp.nameKo || "";
     document.getElementById("v_nameHanja").textContent = emp.nameHanja || "";
     document.getElementById("v_rrn").textContent = emp.rrn || "";
+    document.getElementById("v_phone").textContent = emp.phone || "";
 
     document.getElementById("v_genderM").innerHTML = emp.gender === "남" ? "남( <b>ㅇ</b> )" : "남( &nbsp;&nbsp; )";
     document.getElementById("v_genderF").innerHTML = emp.gender === "여" ? "여( <b>ㅇ</b> )" : "여( &nbsp;&nbsp; )";
